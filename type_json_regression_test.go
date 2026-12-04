@@ -1,0 +1,155 @@
+package carbon_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+
+	"github.com/dromara/carbon/v2"
+)
+
+type jsonEscapedLayout string
+
+func (jsonEscapedLayout) Layout() string { return "\u65e5\u671f:2006-01-02 \"15:04:05\"\\\t\n" }
+
+type jsonEscapedFormat string
+
+func (jsonEscapedFormat) Format() string { return "\u65e5\u671f:Y-m-d \"H:i:s\"\\\\\t\n" }
+
+type jsonDateFormat string
+
+func (jsonDateFormat) Format() string { return "Y-m-d H:i:s" }
+
+type jsonYearLayout string
+
+func (jsonYearLayout) Layout() string { return "2006" }
+
+type jsonYearFormat string
+
+func (jsonYearFormat) Format() string { return "Y" }
+
+func TestJSONEscapedDateRoundTrip(t *testing.T) {
+	previous := carbon.DefaultLayout
+	carbon.DefaultLayout = jsonEscapedLayout("").Layout()
+	t.Cleanup(func() { carbon.DefaultLayout = previous })
+	c := carbon.Parse("2020-08-05 13:14:15", carbon.UTC)
+	want := "\u65e5\u671f:2020-08-05 \"13:14:15\"\\\t\n"
+	values := []struct {
+		name   string
+		source json.Marshaler
+		target interface {
+			json.Unmarshaler
+			fmt.Stringer
+		}
+	}{
+		{"Carbon", c, new(carbon.Carbon)},
+		{"LayoutType", carbon.NewLayoutType[jsonEscapedLayout](c), new(carbon.LayoutType[jsonEscapedLayout])},
+		{"FormatType", carbon.NewFormatType[jsonEscapedFormat](c), new(carbon.FormatType[jsonEscapedFormat])},
+	}
+	for _, value := range values {
+		t.Run(value.name, func(t *testing.T) {
+			data, err := json.Marshal(value.source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var text string
+			if err := json.Unmarshal(data, &text); err != nil || text != want {
+				t.Fatalf("JSON string = %q, %v; want %q", text, err, want)
+			}
+			if err := json.Unmarshal(data, value.target); err != nil {
+				t.Fatal(err)
+			}
+			if got := value.target.String(); got != want {
+				t.Fatalf("round trip = %q; want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestJSONDateStringDecoding(t *testing.T) {
+	for _, input := range []struct {
+		name, data, want string
+		wantError        bool
+	}{
+		{"plain", `"2020-08-05 13:14:15"`, "2020-08-05 13:14:15", false},
+		{"escaped", `"\u0032\u0030\u0032\u0030-08-05 13:14:15"`, "2020-08-05 13:14:15", false},
+		{"empty", `""`, "", false},
+		{"null", `null`, "", false},
+		{"quoted null", `"null"`, "", false},
+		{"number", `42`, "", true},
+		{"invalid date", `"not a date"`, "", true},
+	} {
+		values := []interface {
+			json.Unmarshaler
+			fmt.Stringer
+		}{new(carbon.Carbon), new(carbon.DateTime), new(carbon.FormatType[jsonDateFormat])}
+		for _, value := range values {
+			t.Run(fmt.Sprintf("%s/%T", input.name, value), func(t *testing.T) {
+				err := json.Unmarshal([]byte(input.data), value)
+				if (err != nil) != input.wantError {
+					t.Fatalf("Unmarshal = %v; want error %v", err, input.wantError)
+				}
+				if !input.wantError && value.String() != input.want {
+					t.Fatalf("decoded date = %q; want %q", value.String(), input.want)
+				}
+			})
+		}
+	}
+}
+
+func TestJSONTimestampStringDecoding(t *testing.T) {
+	for _, input := range []struct {
+		name, data, want string
+		wantError        bool
+	}{
+		{"number", `1596633255`, "1596633255", false},
+		{"quoted number", `"1596633255"`, "1596633255", false},
+		{"escaped", `"\u0031\u0035\u0039\u0036\u0036\u0033\u0033\u0032\u0035\u0035"`, "1596633255", false},
+		{"empty", `""`, "0", false},
+		{"null", `null`, "0", false},
+		{"quoted null", `"null"`, "0", false},
+		{"invalid number", `1.5`, "", true},
+		{"invalid string", `"not a timestamp"`, "", true},
+	} {
+		values := []interface {
+			json.Unmarshaler
+			fmt.Stringer
+		}{new(carbon.Timestamp), new(carbon.TimestampMilli), new(carbon.TimestampMicro), new(carbon.TimestampNano)}
+		for _, value := range values {
+			t.Run(fmt.Sprintf("%s/%T", input.name, value), func(t *testing.T) {
+				err := json.Unmarshal([]byte(input.data), value)
+				if (err != nil) != input.wantError {
+					t.Fatalf("Unmarshal = %v; want error %v", err, input.wantError)
+				}
+				if !input.wantError && value.String() != input.want {
+					t.Fatalf("decoded timestamp = %q; want %q", value.String(), input.want)
+				}
+				if err := value.UnmarshalJSON([]byte(`"\q"`)); err == nil {
+					t.Fatal("malformed JSON string was accepted")
+				}
+			})
+		}
+	}
+}
+
+func TestJSONNumericYearCompatibility(t *testing.T) {
+	previous := carbon.DefaultLayout
+	carbon.DefaultLayout = "2006"
+	t.Cleanup(func() { carbon.DefaultLayout = previous })
+	for _, data := range []string{`2020`, `"2020"`} {
+		values := []interface {
+			json.Unmarshaler
+			Year() int
+		}{new(carbon.Carbon), new(carbon.LayoutType[jsonYearLayout]), new(carbon.FormatType[jsonYearFormat])}
+		for _, value := range values {
+			t.Run(fmt.Sprintf("%s/%T", data, value), func(t *testing.T) {
+				if err := json.Unmarshal([]byte(data), value); err != nil {
+					t.Fatal(err)
+				}
+				if got := value.Year(); got != 2020 {
+					t.Fatalf("decoded year = %d; want 2020", got)
+				}
+			})
+		}
+	}
+}

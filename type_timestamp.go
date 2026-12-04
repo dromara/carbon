@@ -83,7 +83,16 @@ func (t TimestampType[T]) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements "json.Unmarshaler" interface for TimestampType generic struct.
 func (t *TimestampType[T]) UnmarshalJSON(src []byte) error {
-	v := string(bytes.Trim(src, `"`))
+	src = bytes.TrimSpace(src)
+	var v string
+	if len(src) > 0 && src[0] == '"' {
+		var err error
+		if v, err = unmarshalJSON(src); err != nil {
+			return ErrInvalidTimestamp(string(src))
+		}
+	} else {
+		v = string(src)
+	}
 	if v == "" || v == "null" {
 		return nil
 	}
