@@ -1,7 +1,6 @@
 package carbon
 
 import (
-	"bytes"
 	"database/sql/driver"
 )
 
@@ -58,17 +57,15 @@ func (t FormatType[T]) MarshalJSON() ([]byte, error) {
 	if t.HasError() {
 		return []byte(`null`), t.Error
 	}
-	v := t.Format(t.getFormat())
-	b := make([]byte, 0, len(v)+2)
-	b = append(b, '"')
-	b = append(b, v...)
-	b = append(b, '"')
-	return b, nil
+	return marshalJSON(t.Format(t.getFormat()))
 }
 
 // UnmarshalJSON implements "json.Unmarshaler" interface for FormatType generic struct.
 func (t *FormatType[T]) UnmarshalJSON(src []byte) error {
-	v := string(bytes.Trim(src, `"`))
+	v, err := unmarshalJSON(src)
+	if err != nil {
+		return err
+	}
 	if v == "" || v == "null" {
 		return nil
 	}

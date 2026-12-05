@@ -1,7 +1,6 @@
 package carbon
 
 import (
-	"bytes"
 	"database/sql/driver"
 )
 
@@ -58,17 +57,15 @@ func (t LayoutType[T]) MarshalJSON() ([]byte, error) {
 	if t.HasError() {
 		return []byte(`null`), t.Error
 	}
-	v := t.Layout(t.getLayout())
-	b := make([]byte, 0, len(v)+2)
-	b = append(b, '"')
-	b = append(b, v...)
-	b = append(b, '"')
-	return b, nil
+	return marshalJSON(t.Layout(t.getLayout()))
 }
 
 // UnmarshalJSON implements "json.Unmarshaler" interface for LayoutType generic struct.
 func (t *LayoutType[T]) UnmarshalJSON(src []byte) error {
-	v := string(bytes.Trim(src, `"`))
+	v, err := unmarshalJSON(src)
+	if err != nil {
+		return err
+	}
 	if v == "" || v == "null" {
 		return nil
 	}

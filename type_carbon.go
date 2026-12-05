@@ -1,7 +1,6 @@
 package carbon
 
 import (
-	"bytes"
 	"database/sql/driver"
 )
 
@@ -44,17 +43,15 @@ func (c Carbon) MarshalJSON() ([]byte, error) {
 	if c.HasError() {
 		return []byte(`null`), c.Error
 	}
-	v := c.Layout(DefaultLayout)
-	b := make([]byte, 0, len(v)+2)
-	b = append(b, '"')
-	b = append(b, v...)
-	b = append(b, '"')
-	return b, nil
+	return marshalJSON(c.Layout(DefaultLayout))
 }
 
 // UnmarshalJSON implements "json.Unmarshaler" interface for Carbon struct.
 func (c *Carbon) UnmarshalJSON(src []byte) error {
-	v := string(bytes.Trim(src, `"`))
+	v, err := unmarshalJSON(src)
+	if err != nil {
+		return err
+	}
 	if v == "" || v == "null" {
 		c.isEmpty = true
 		return nil
