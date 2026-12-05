@@ -15,6 +15,46 @@ func TestBoundarySuite(t *testing.T) {
 	suite.Run(t, new(BoundarySuite))
 }
 
+func TestCarbon_HourBoundariesRejectInvalidCarbon(t *testing.T) {
+	var c *Carbon
+	if got := c.StartOfHour(); got != nil {
+		t.Fatalf("StartOfHour returned %v for nil Carbon", got)
+	}
+	if got := c.EndOfHour(); got != nil {
+		t.Fatalf("EndOfHour returned %v for nil Carbon", got)
+	}
+}
+
+func TestFirstOffsetChange(t *testing.T) {
+	t.Run("unchanged offset", func(t *testing.T) {
+		loc, err := time.LoadLocation("America/New_York")
+		if err != nil {
+			t.Fatal(err)
+		}
+		from := time.Date(2026, 1, 1, 12, 0, 0, 0, loc)
+		to := from.Add(30 * time.Minute)
+		if got := firstOffsetChange(from, to); !got.Equal(from) {
+			t.Fatalf("firstOffsetChange = %v; want %v", got, from)
+		}
+	})
+
+	t.Run("transition in range", func(t *testing.T) {
+		loc, err := time.LoadLocation("America/New_York")
+		if err != nil {
+			t.Fatal(err)
+		}
+		from := time.Date(2026, 3, 8, 1, 0, 0, 0, loc)
+		to := time.Date(2026, 3, 8, 4, 0, 0, 0, loc)
+		got := firstOffsetChange(from, to)
+		if got.Unix() != time.Date(2026, 3, 8, 3, 0, 0, 0, loc).Unix() {
+			t.Fatalf("firstOffsetChange = %v; want the first instant after the DST transition", got)
+		}
+		if _, offset := got.Zone(); offset != -4*60*60 {
+			t.Fatalf("transition offset = %d; want -14400", offset)
+		}
+	})
+}
+
 func (s *BoundarySuite) TestCarbon_SecondBoundariesAtOffsetTransitions() {
 	for _, test := range []struct {
 		name     string

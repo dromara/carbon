@@ -97,6 +97,21 @@ func TestJSONDateStringDecoding(t *testing.T) {
 	}
 }
 
+func TestJSONUnmarshalRejectsMalformedStrings(t *testing.T) {
+	values := []json.Unmarshaler{
+		new(carbon.Carbon),
+		new(carbon.LayoutType[jsonYearLayout]),
+		new(carbon.FormatType[jsonDateFormat]),
+	}
+	for _, value := range values {
+		t.Run(fmt.Sprintf("%T", value), func(t *testing.T) {
+			if err := value.UnmarshalJSON([]byte(`"\q"`)); err == nil {
+				t.Fatal("malformed JSON string was accepted")
+			}
+		})
+	}
+}
+
 func TestJSONTimestampStringDecoding(t *testing.T) {
 	for _, input := range []struct {
 		name, data, want string
