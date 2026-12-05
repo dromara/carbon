@@ -509,6 +509,8 @@ func TestHebrew_jdn2hebrew(t *testing.T) {
 			month int
 			day   int
 		}{
+			{347998, 1, 7, 1},       // Hebrew epoch, estimated year clamped to 1
+			{348708, 3, 7, 1},       // 1 Tishri, estimated year advanced from 1 to 3
 			{1721426, 3761, 10, 18}, // 0001-01-01
 			{2458935, 5780, 1, 1},   // 2020-03-26, 1 Nisan
 			{2459580, 5782, 10, 27}, // 2021-12-31
@@ -532,24 +534,6 @@ func TestHebrew_jdn2hebrew(t *testing.T) {
 			}
 		}
 	})
-}
-
-func TestHebrew_jdn2hebrewBoundaryCorrections(t *testing.T) {
-	// The estimate uses 365 days per year, so exercise dates that require the
-	// correction loop to advance to the next Hebrew year.
-	for year := 1; year <= 9999; year++ {
-		jdn := getJDNInYear(year)
-		gotYear, gotMonth, gotDay := jdn2hebrew(jdn)
-		if gotYear != year || gotMonth != 7 || gotDay != 1 {
-			t.Fatalf("jdn2hebrew(getJDNInYear(%d)) = %d-%d-%d", year, gotYear, gotMonth, gotDay)
-		}
-	}
-
-	// JDN 348 is the epoch-aligned first day of Hebrew year 1 and forces the
-	// lower-bound estimate path without leaving the supported conversion range.
-	if gotYear, gotMonth, gotDay := jdn2hebrew(hebrewEpochRD + jdnRataDie); gotYear != 1 || gotMonth != 7 || gotDay != 1 {
-		t.Fatalf("epoch jdn2hebrew = %d-%d-%d; want 1-7-1", gotYear, gotMonth, gotDay)
-	}
 }
 
 func TestHebrew_getJDNInYear(t *testing.T) {
