@@ -30,7 +30,8 @@ func (c *Carbon) DiffInYears(carbon ...*Carbon) int64 {
 	st := s.StdTime()
 	et := e.StdTime().In(st.Location())
 	years := et.Year() - st.Year()
-	if st.AddDate(years, 0, 0).After(et) {
+	// AddDate(0, 0, 0) can pick the later occurrence of a repeated hour.
+	if years > 0 && st.AddDate(years, 0, 0).After(et) {
 		years--
 	}
 	return int64(years) * sign
@@ -65,7 +66,7 @@ func (c *Carbon) DiffInMonths(carbon ...*Carbon) int64 {
 	st := s.StdTime()
 	et := e.StdTime().In(st.Location())
 	months := (et.Year()-st.Year())*12 + int(et.Month()-st.Month())
-	if st.AddDate(0, months, 0).After(et) {
+	if months > 0 && st.AddDate(0, months, 0).After(et) {
 		months--
 	}
 	return int64(months) * sign
@@ -121,7 +122,7 @@ func (c *Carbon) DiffInDays(carbon ...*Carbon) int64 {
 	days := int((e.Timestamp() - s.Timestamp()) / SecondsPerDay)
 	if !s.StdTime().AddDate(0, 0, days+1).After(e.StdTime()) {
 		days++
-	} else if s.StdTime().AddDate(0, 0, days).After(e.StdTime()) {
+	} else if days > 0 && s.StdTime().AddDate(0, 0, days).After(e.StdTime()) {
 		days--
 	}
 	return int64(days) * sign
