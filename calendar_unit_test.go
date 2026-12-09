@@ -120,9 +120,16 @@ func (s *CalendarSuite) TestCreateFromLunar() {
 	})
 
 	s.Run("valid lunar", func() {
-		s.Equal("2024-01-21 00:00:00 +0800 CST", CreateFromLunar(2023, 12, 11, false).ToString(PRC))
-		s.Equal("2024-01-18 00:00:00 +0800 CST", CreateFromLunar(2023, 12, 8, false).ToString(PRC))
-		s.Equal("2024-01-24 00:00:00 +0800 CST", CreateFromLunar(2023, 12, 14, false).ToString(PRC))
+		s.Equal("2024-01-21 00:00:00 +0000 UTC", CreateFromLunar(2023, 12, 11, false).ToString())
+		s.Equal("2024-01-18 00:00:00 +0000 UTC", CreateFromLunar(2023, 12, 8, false).ToString())
+		s.Equal("2024-01-24 00:00:00 +0000 UTC", CreateFromLunar(2023, 12, 14, false).ToString())
+	})
+
+	s.Run("same date as the lunar date", func() {
+		s.Equal("2024-01-21", CreateFromLunar(2023, 12, 11, false).ToDateString())
+		s.Equal("2023-03-02", CreateFromLunar(2023, 2, 11, false).ToDateString())
+		s.Equal("2023-04-01", CreateFromLunar(2023, 2, 11, true).ToDateString())
+		s.Equal("2023-12-11", CreateFromLunar(2023, 12, 11, false).Lunar().String())
 	})
 }
 
