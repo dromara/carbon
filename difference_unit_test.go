@@ -970,6 +970,39 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Bulgarian() {
 	s.Equal("3 дни преди", reference.Copy().SubDays(3).SetLocale("bg").DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Russian() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("1 секунду назад", reference.Copy().SubSeconds(1).SetLocale("ru").DiffForHumans())
+	s.Equal("1 минуту назад", reference.Copy().SubMinutes(1).SetLocale("ru").DiffForHumans())
+	s.Equal("1 неделю назад", reference.Copy().SubWeeks(1).SetLocale("ru").DiffForHumans())
+	s.Equal("через 1 неделю", reference.Copy().AddWeeks(1).SetLocale("ru").DiffForHumans())
+	s.Equal("через 1 секунду", reference.Copy().AddSeconds(1).SetLocale("ru").DiffForHumans())
+	s.Equal("2 недели назад", reference.Copy().SubWeeks(2).SetLocale("ru").DiffForHumans())
+	s.Equal("5 секунд назад", reference.Copy().SubSeconds(5).SetLocale("ru").DiffForHumans())
+
+	s.Equal("на 3 дня позже", reference.Copy().AddDays(3).SetLocale("ru").DiffForHumans(reference))
+	s.Equal("на 3 дня раньше", reference.Copy().SubDays(3).SetLocale("ru").DiffForHumans(reference))
+	s.Equal("на 1 неделю раньше", reference.Copy().SubWeeks(1).SetLocale("ru").DiffForHumans(reference))
+	s.Equal("на 5 лет позже", reference.Copy().AddYears(5).SetLocale("ru").DiffForHumans(reference))
+}
+
+func (s *DifferenceSuite) TestCarbon_DiffInString_Russian() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("1 неделя", reference.Copy().SubWeeks(1).SetLocale("ru").DiffInString())
+	s.Equal("1 минута", reference.Copy().SubMinutes(1).SetLocale("ru").DiffInString())
+	s.Equal("1 секунда", reference.Copy().SubSeconds(1).SetLocale("ru").DiffInString())
+	s.Equal("-1 неделя", reference.Copy().AddWeeks(1).SetLocale("ru").DiffInString())
+	s.Equal("2 недели", reference.Copy().SubWeeks(2).SetLocale("ru").DiffInString())
+
+	s.Equal("1 неделя", reference.Copy().AddWeeks(1).SetLocale("ru").DiffAbsInString())
+	s.Equal("1 минута", reference.Copy().AddMinutes(1).SetLocale("ru").DiffAbsInString())
+	s.Equal("1 секунда", reference.Copy().SubSeconds(1).SetLocale("ru").DiffAbsInString())
+}
+
 func (s *DifferenceSuite) TestCarbon_getDiffInMonths() {
 	s.Run("nil carbon", func() {
 		var c *Carbon

@@ -391,6 +391,23 @@ func (s *LanguageSuite) TestLanguage_translate() {
 	})
 }
 
+func (s *LanguageSuite) TestLanguage_relativeKey() {
+	s.Run("nil language", func() {
+		var lang *Language
+		s.Equal("week", lang.relativeKey("week"))
+	})
+
+	s.Run("without relative resource", func() {
+		s.Equal("week", NewLanguage().SetLocale("en").relativeKey("week"))
+	})
+
+	s.Run("with relative resource", func() {
+		lang := NewLanguage().SetLocale("ru")
+		s.Equal("week_relative", lang.relativeKey("week"))
+		s.Equal("day", lang.relativeKey("day"))
+	})
+}
+
 // https://github.com/dromara/carbon/issues/353
 func (s *LanguageSuite) TestDefaultLanguage() {
 	s.Run("same instance per locale", func() {
