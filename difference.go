@@ -287,7 +287,7 @@ func (c *Carbon) DiffForHumans(carbon ...*Carbon) string {
 	}
 
 	unit, value := c.diff(end)
-	translation := c.lang.translate(unit, getAbsValue(value))
+	translation := c.lang.translate(c.lang.relativeKey(unit), getAbsValue(value))
 	if unit == "now" {
 		return translation
 	}
