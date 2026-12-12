@@ -970,6 +970,36 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Bulgarian() {
 	s.Equal("3 дни преди", reference.Copy().SubDays(3).SetLocale("bg").DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicPlurals() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	// the "one" form is also used for 21, 31, ... and the "few" form for 22-24, 32-34, ...
+	s.Equal("21 год назад", reference.Copy().SubYears(21).SetLocale("ru").DiffForHumans())
+	s.Equal("22 года назад", reference.Copy().SubYears(22).SetLocale("ru").DiffForHumans())
+	s.Equal("25 лет назад", reference.Copy().SubYears(25).SetLocale("ru").DiffForHumans())
+	s.Equal("11 лет назад", reference.Copy().SubYears(11).SetLocale("ru").DiffForHumans())
+	s.Equal("через 21 час", reference.Copy().AddHours(21).SetLocale("ru").DiffForHumans())
+	s.Equal("23 часа назад", reference.Copy().SubHours(23).SetLocale("ru").DiffForHumans())
+	s.Equal("31 минуту назад", reference.Copy().SubMinutes(31).SetLocale("ru").DiffForHumans())
+	s.Equal("32 минуты назад", reference.Copy().SubMinutes(32).SetLocale("ru").DiffForHumans())
+
+	s.Equal("21 рік тому", reference.Copy().SubYears(21).SetLocale("uk").DiffForHumans())
+	s.Equal("22 роки тому", reference.Copy().SubYears(22).SetLocale("uk").DiffForHumans())
+	s.Equal("25 років тому", reference.Copy().SubYears(25).SetLocale("uk").DiffForHumans())
+	s.Equal("21 година тому", reference.Copy().SubHours(21).SetLocale("uk").DiffForHumans())
+	s.Equal("23 години тому", reference.Copy().SubHours(23).SetLocale("uk").DiffForHumans())
+
+	s.Equal("22 lata temu", reference.Copy().SubYears(22).SetLocale("pl").DiffForHumans())
+	s.Equal("24 lata temu", reference.Copy().SubYears(24).SetLocale("pl").DiffForHumans())
+	s.Equal("25 lat temu", reference.Copy().SubYears(25).SetLocale("pl").DiffForHumans())
+	s.Equal("12 lat temu", reference.Copy().SubYears(12).SetLocale("pl").DiffForHumans())
+	s.Equal("21 lat temu", reference.Copy().SubYears(21).SetLocale("pl").DiffForHumans())
+	s.Equal("22 godziny temu", reference.Copy().SubHours(22).SetLocale("pl").DiffForHumans())
+	s.Equal("23 minuty temu", reference.Copy().SubMinutes(23).SetLocale("pl").DiffForHumans())
+	s.Equal("22 sekundy temu", reference.Copy().SubSeconds(22).SetLocale("pl").DiffForHumans())
+}
+
 func (s *DifferenceSuite) TestCarbon_getDiffInMonths() {
 	s.Run("nil carbon", func() {
 		var c *Carbon
