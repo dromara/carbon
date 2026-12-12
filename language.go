@@ -171,6 +171,48 @@ func (lang *Language) SetResources(resources map[string]string) *Language {
 	return lang
 }
 
+// returns the CLDR plural category ("one", "few" or "other") of an integer count for
+// the locales whose forms depend on the last digits of the count, or "" for the others.
+func pluralCategory(locale string, n int64) string {
+	switch locale {
+	case "ru", "uk":
+		if n%10 == 1 && n%100 != 11 {
+			return "one"
+		}
+	case "pl":
+		if n == 1 {
+			return "one"
+		}
+	default:
+		return ""
+	}
+	if n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14) {
+		return "few"
+	}
+	return "other"
+}
+
+// picks the form of a "1 x|2 xs|3 xs|4 xs|%d xs" resource for a plural category: the first
+// form for "one", the second one for "few" and the last one for "other". The forms may start
+// with a literal count, which is replaced by the actual one.
+func translatePlural(slice []string, category, str string) string {
+	form := slice[len(slice)-1]
+	switch category {
+	case "one":
+		form = slice[0]
+	case "few":
+		form = slice[1]
+	}
+	if strings.Contains(form, "%d") {
+		return strings.Replace(form, "%d", str, 1)
+	}
+	form = strings.TrimLeft(form, "0123456789")
+	if !strings.HasPrefix(form, " ") {
+		form = " " + form
+	}
+	return str + form
+}
+
 // returns a translated string.
 func (lang *Language) translate(unit string, value int64) string {
 	if lang == nil || lang.resources == nil {
@@ -178,14 +220,14 @@ func (lang *Language) translate(unit string, value int64) string {
 	}
 
 	lang.rw.RLock()
-	resources := lang.resources
+	resources, locale := lang.resources, lang.locale
 	lang.rw.RUnlock()
 
 	// If resources is empty, set default locale and retry
 	if len(resources) == 0 {
 		lang.SetLocale(DefaultLocale)
 		lang.rw.RLock()
-		resources = lang.resources
+		resources, locale = lang.resources, lang.locale
 		lang.rw.RUnlock()
 	}
 	if len(resources) == 0 {
@@ -200,6 +242,9 @@ func (lang *Language) translate(unit string, value int64) string {
 	str := strconv.FormatInt(value, 10)
 	if len(slice) == 1 {
 		return strings.Replace(slice[0], "%d", str, 1)
+	}
+	if category := pluralCategory(locale, number); number > 1 && category != "" {
+		return translatePlural(slice, category, str)
 	}
 	if int64(len(slice)) <= number {
 		return strings.Replace(slice[len(slice)-1], "%d", str, 1)
