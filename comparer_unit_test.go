@@ -1175,6 +1175,19 @@ func (s *ComparerSuite) TestCarbon_IsSameWeek() {
 		s.False(sunday.IsSameWeek(monday))
 		s.True(sunday.SetWeekStartsAt(Sunday).IsSameWeek(monday.SetWeekStartsAt(Sunday)))
 	})
+
+	s.Run("clock change at midnight", func() {
+		// Santiago skips 00:00-01:00 on Sunday 2024-09-08, so 00:30 does not
+		// exist on the day this week starts on
+		early := Parse("2024-09-09 00:30:00", "America/Santiago").SetWeekStartsAt(Sunday)
+		noon := Parse("2024-09-09 12:00:00", "America/Santiago").SetWeekStartsAt(Sunday)
+		s.True(early.IsSameWeek(noon))
+		s.True(noon.IsSameWeek(early))
+		s.True(early.IsSameWeek(early.StartOfWeek()))
+		s.True(early.IsSameWeek(early.EndOfWeek()))
+		s.False(early.IsSameWeek(early.StartOfWeek().SubNanosecond()))
+		s.False(early.IsSameWeek(early.EndOfWeek().AddNanosecond()))
+	})
 }
 
 func (s *ComparerSuite) TestCarbon_IsSameMonth() {
