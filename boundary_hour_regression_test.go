@@ -23,6 +23,12 @@ func TestHourBoundaryOccurrence(t *testing.T) {
 		// rather than subtracting 45 elapsed minutes and returning 01:30 +11:00.
 		{"lord-howe-second", "Australia/Lord_Howe", "2024-04-07T01:45:15.123456789+10:30", "2024-04-07T01:00:00+11:00", "2024-04-07T01:59:59.999999999+10:30"},
 		{"lord-howe-spring", "Australia/Lord_Howe", "2024-10-06T02:45:15.123456789+11:00", "2024-10-06T02:30:00+11:00", "2024-10-06T02:59:59.999999999+11:00"},
+		// 02:45-03:45 is skipped: hour 2 ends at 02:45 and hour 3 starts at 03:45
+		{"chatham-spring-before", "Pacific/Chatham", "2025-09-28T02:30:15.123456789+12:45", "2025-09-28T02:00:00+12:45", "2025-09-28T02:44:59.999999999+12:45"},
+		{"chatham-spring-after", "Pacific/Chatham", "2025-09-28T03:50:15.123456789+13:45", "2025-09-28T03:45:00+13:45", "2025-09-28T03:59:59.999999999+13:45"},
+		// same west of UTC, where time.Date resolves a skipped time backward
+		{"st-johns-spring-before", "America/St_Johns", "2010-03-14T00:00:30.123456789-03:30", "2010-03-14T00:00:00-03:30", "2010-03-14T00:00:59.999999999-03:30"},
+		{"st-johns-spring-after", "America/St_Johns", "2010-03-14T01:30:15.123456789-02:30", "2010-03-14T01:01:00-02:30", "2010-03-14T01:59:59.999999999-02:30"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			instant, err := time.Parse(time.RFC3339Nano, tt.input)
