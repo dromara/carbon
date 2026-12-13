@@ -970,6 +970,17 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Bulgarian() {
 	s.Equal("3 дни преди", reference.Copy().SubDays(3).SetLocale("bg").DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Italian() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 giorni fa", reference.Copy().SubDays(3).SetLocale("it").DiffForHumans())
+	s.Equal("tra 3 giorni", reference.Copy().AddDays(3).SetLocale("it").DiffForHumans())
+	s.Equal("tra 1 ora", reference.Copy().AddHours(1).SetLocale("it").DiffForHumans())
+	s.Equal("3 giorni dopo", reference.Copy().AddDays(3).SetLocale("it").DiffForHumans(reference))
+	s.Equal("3 giorni prima", reference.Copy().SubDays(3).SetLocale("it").DiffForHumans(reference))
+}
+
 func (s *DifferenceSuite) TestCarbon_getDiffInMonths() {
 	s.Run("nil carbon", func() {
 		var c *Carbon
