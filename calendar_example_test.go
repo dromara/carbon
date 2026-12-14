@@ -39,12 +39,12 @@ func ExampleCarbon_Lunar() {
 }
 
 func ExampleCreateFromLunar() {
-	fmt.Println(carbon.CreateFromLunar(2023, 2, 11, false).ToString(carbon.PRC))
-	fmt.Println(carbon.CreateFromLunar(2023, 2, 11, true).ToString(carbon.PRC))
+	fmt.Println(carbon.CreateFromLunar(2023, 2, 11, false).ToString())
+	fmt.Println(carbon.CreateFromLunar(2023, 2, 11, true).ToString())
 
 	// Output:
-	// 2023-03-02 00:00:00 +0800 CST
-	// 2023-04-01 00:00:00 +0800 CST
+	// 2023-03-02 00:00:00 +0000 UTC
+	// 2023-04-01 00:00:00 +0000 UTC
 }
 
 func ExampleCarbon_Persian() {
