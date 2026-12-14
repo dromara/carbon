@@ -325,6 +325,34 @@ func (s *LanguageSuite) TestLanguage_translate() {
 		s.Equal("10 months", lang.translate("month", 10))
 	})
 
+	s.Run("slavic plural forms", func() {
+		uk := NewLanguage().SetLocale("uk")
+		s.Equal("день", uk.translate("day", 1))
+		s.Equal("2 дні", uk.translate("day", 2))
+		s.Equal("5 днів", uk.translate("day", 5))
+		s.Equal("11 днів", uk.translate("day", 11))
+		s.Equal("21 день", uk.translate("day", 21))
+		s.Equal("22 дні", uk.translate("day", 22))
+		s.Equal("101 день", uk.translate("day", 101))
+		s.Equal("112 днів", uk.translate("day", 112))
+		s.Equal("-21 день", uk.translate("day", -21))
+
+		ru := NewLanguage().SetLocale("ru")
+		s.Equal("21 день", ru.translate("day", 21))
+		s.Equal("22 дня", ru.translate("day", 22))
+		s.Equal("12 дней", ru.translate("day", 12))
+		s.Equal("101 день", ru.translate("day", 101))
+		s.Equal("104 дня", ru.translate("day", 104))
+
+		pl := NewLanguage().SetLocale("pl")
+		s.Equal("1 dzień", pl.translate("day", 1))
+		s.Equal("21 dni", pl.translate("day", 21))
+		s.Equal("22 lata", pl.translate("year", 22))
+		s.Equal("21 lat", pl.translate("year", 21))
+		s.Equal("112 lat", pl.translate("year", 112))
+		s.Equal("102 lata", pl.translate("year", 102))
+	})
+
 	s.Run("negative value without placeholder", func() {
 		lang := NewLanguage()
 		lang.SetResources(map[string]string{

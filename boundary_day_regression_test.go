@@ -34,6 +34,11 @@ func TestDayBoundaryAtMidnightClockChange(t *testing.T) {
 		{"havana-fall-start", "America/Havana", "2024-11-03T12:00:00-05:00", "StartOfDay", "2024-11-03T00:00:00-04:00"},
 		{"gaza-fall-start", "Asia/Gaza", "1996-09-20T12:00:00+02:00", "StartOfDay", "1996-09-20T00:00:00+03:00"},
 		{"gaza-fall-month", "Asia/Gaza", "2004-10-15T12:00:00+02:00", "StartOfMonth", "2004-10-01T00:00:00+03:00"},
+		// 23:30-24:00 is skipped: the day ends at 23:30, not at 00:30 the day after
+		{"pyongyang-end", "Asia/Pyongyang", "2018-05-04T12:00:00+08:30", "EndOfDay", "2018-05-04T23:29:59.999999999+08:30"},
+		{"singapore-year-end", "Asia/Singapore", "1981-06-15T12:00:00+07:30", "EndOfYear", "1981-12-31T23:29:59.999999999+07:30"},
+		// 23:30-00:30 is skipped west of UTC: the day ends at 23:30, not at 23:00
+		{"toronto-end", "America/Toronto", "1919-03-30T23:10:00-05:00", "EndOfDay", "1919-03-30T23:29:59.999999999-05:00"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			instant, err := time.Parse(time.RFC3339Nano, tt.input)
@@ -56,6 +61,8 @@ func TestDayBoundaryAtMidnightClockChange(t *testing.T) {
 				got = c.StartOfWeek()
 			case "EndOfWeek":
 				got = c.EndOfWeek()
+			case "EndOfYear":
+				got = c.EndOfYear()
 			}
 			if s := got.ToRfc3339NanoString(); s != tt.want {
 				t.Errorf("%s: got %s want %s", tt.method, s, tt.want)
