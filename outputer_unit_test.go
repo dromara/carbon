@@ -225,6 +225,13 @@ func (s *OutputerSuite) TestCarbon_ToWeekString() {
 		}
 	})
 
+	s.Run("italian locale", func() {
+		s.Equal("Lunedì", Parse("2020-08-03").SetLocale("it").ToWeekString())
+		s.Equal("Mercoledì", Parse("2020-08-05").SetLocale("it").ToWeekString())
+		s.Equal("Venerdì", Parse("2020-08-07").SetLocale("it").ToWeekString())
+		s.Equal("Sabato", Parse("2020-08-01").SetLocale("it").ToWeekString())
+	})
+
 	s.Run("empty resources", func() {
 		lang := NewLanguage()
 		lang.SetResources(map[string]string{})

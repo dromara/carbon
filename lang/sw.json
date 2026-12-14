@@ -1,0 +1,22 @@
+{
+  "name": "Kiswahili",
+  "author": "https://github.com/NginxL",
+  "months": "Januari|Februari|Machi|Aprili|Mei|Juni|Julai|Agosti|Septemba|Oktoba|Novemba|Desemba",
+  "short_months": "Jan|Feb|Mac|Apr|Mei|Jun|Jul|Ago|Sep|Okt|Nov|Des",
+  "weeks": "Jumapili|Jumatatu|Jumanne|Jumatano|Alhamisi|Ijumaa|Jumamosi",
+  "short_weeks": "Jpi|Jtt|Jnn|Jtn|Alh|Iju|Jmo",
+  "seasons": "Majira ya kuchipua|Majira ya joto|Majira ya vuli|Majira ya baridi",
+  "constellations": "Kondoo|Fahali|Mapacha|Kaa|Simba|Bikira|Mizani|Nge|Mshale|Mbuzi|Mtungi maji|Samaki",
+  "year": "mwaka 1|miaka %d",
+  "month": "mwezi 1|miezi %d",
+  "week": "wiki 1|wiki %d",
+  "day": "siku 1|siku %d",
+  "hour": "saa 1|saa %d",
+  "minute": "dakika 1|dakika %d",
+  "second": "sekunde 1|sekunde %d",
+  "now": "sasa hivi",
+  "ago": "%s kabla ya sasa",
+  "from_now": "%s baada ya sasa",
+  "before": "%s kabla",
+  "after": "%s baada"
+}

@@ -3,7 +3,7 @@
   "author": "https://github.com/nicoloHevelop",
   "months": "Gennaio|Febbraio|Marzo|Aprile|Maggio|Giugno|Luglio|Agosto|Settembre|Ottobre|Novembre|Dicembre",
   "short_months": "Gen|Feb|Mar|Apr|Mag|Giu|Lug|Ago|Set|Ott|Nov|Dic",
-  "weeks": "Domenica|Lunedí|Martedí|Mercoledí|Giovedí|Venerdí|Sabato",
+  "weeks": "Domenica|Lunedì|Martedì|Mercoledì|Giovedì|Venerdì|Sabato",
   "short_weeks": "Dom|Lun|Mar|Mer|Gio|Ven|Sab",
   "seasons": "Primavera|Estate|Autunno|Inverno",
   "constellations": "Ariete|Toro|Gemelli|Cancro|Leone|Vergine|Bilancia|Scorpione|Sagittario|Capricorno|Acquario|Pesci",
@@ -16,7 +16,7 @@
   "second": "1 secondo|%d secondi",
   "now": "proprio ora",
   "ago": "%s fa",
-  "from_now": "%s da adesso",
+  "from_now": "tra %s",
   "before": "%s prima",
   "after": "%s dopo"
 }
