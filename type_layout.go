@@ -67,6 +67,7 @@ func (t *LayoutType[T]) UnmarshalJSON(src []byte) error {
 		return err
 	}
 	if v == "" || v == "null" {
+		t.Carbon = nil
 		return nil
 	}
 	*t = *NewLayoutType[T](ParseByLayout(v, t.getLayout()))

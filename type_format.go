@@ -67,6 +67,7 @@ func (t *FormatType[T]) UnmarshalJSON(src []byte) error {
 		return err
 	}
 	if v == "" || v == "null" {
+		t.Carbon = nil
 		return nil
 	}
 	*t = *NewFormatType[T](ParseByFormat(v, t.getFormat()))

@@ -89,6 +89,7 @@ func (t *TimestampType[T]) UnmarshalJSON(src []byte) error {
 		return ErrInvalidTimestamp(string(src))
 	}
 	if v == "" || v == "null" {
+		t.Carbon = nil
 		return nil
 	}
 	ts, err := strconv.ParseInt(v, 10, 64)
