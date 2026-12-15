@@ -168,3 +168,25 @@ func TestJSONNumericYearCompatibility(t *testing.T) {
 		}
 	}
 }
+
+func TestJSONNullClearsReusedDates(t *testing.T) {
+	var row struct {
+		Layout carbon.LayoutType[jsonYearLayout]
+		Format carbon.FormatType[jsonYearFormat]
+		Stamp  carbon.Timestamp
+	}
+	if err := json.Unmarshal([]byte(`{"Layout":"2024","Format":"2024","Stamp":1704067200}`), &row); err != nil {
+		t.Fatal(err)
+	}
+	const cleared = `{"Layout":null,"Format":null,"Stamp":null}`
+	if err := json.Unmarshal([]byte(cleared), &row); err != nil {
+		t.Fatal(err)
+	}
+	got, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != cleared {
+		t.Errorf("previous values survived null: %s", got)
+	}
+}
