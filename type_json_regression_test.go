@@ -190,3 +190,21 @@ func TestJSONNullClearsReusedDates(t *testing.T) {
 		t.Errorf("previous values survived null: %s", got)
 	}
 }
+
+func TestJSONNullClearsCarbonParseError(t *testing.T) {
+	var row struct{ V carbon.Carbon }
+	if err := json.Unmarshal([]byte(`{"V":"oops"}`), &row); err == nil {
+		t.Fatal("expected a parse error for the first record")
+	}
+	const cleared = `{"V":null}`
+	if err := json.Unmarshal([]byte(cleared), &row); err != nil {
+		t.Fatal(err)
+	}
+	got, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != cleared {
+		t.Errorf("got %s, want %s", got, cleared)
+	}
+}
