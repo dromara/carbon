@@ -171,6 +171,21 @@ func (lang *Language) SetResources(resources map[string]string) *Language {
 	return lang
 }
 
+// returns the resource key of a unit inside "ago", "from_now", "before" and "after".
+// Languages whose nouns take another case there, such as Russian "1 неделю назад",
+// can add "<unit>_relative"; the others fall back to "<unit>".
+func (lang *Language) relativeKey(unit string) string {
+	if lang == nil {
+		return unit
+	}
+	lang.rw.RLock()
+	defer lang.rw.RUnlock()
+	if _, exists := lang.resources[unit+"_relative"]; exists {
+		return unit + "_relative"
+	}
+	return unit
+}
+
 // returns the CLDR plural category ("one", "few" or "other") of an integer count for
 // the locales whose forms depend on the last digits of the count, or "" for the others.
 func pluralCategory(locale string, n int64) string {
