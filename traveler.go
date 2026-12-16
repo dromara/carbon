@@ -1,6 +1,7 @@
 package carbon
 
 import (
+	"math"
 	"time"
 )
 
@@ -69,6 +70,10 @@ func (c *Carbon) SubDuration(duration string) *Carbon {
 	)
 	if td, err = parseDuration(duration); err != nil {
 		result.Error = err
+		return result
+	}
+	if td == math.MinInt64 {
+		result.time = c.StdTime().Add(math.MaxInt64).Add(time.Nanosecond)
 		return result
 	}
 	result.time = c.StdTime().Add(-td)
