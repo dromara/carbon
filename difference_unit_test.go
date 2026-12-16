@@ -981,6 +981,8 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Russian() {
 	s.Equal("через 1 секунду", reference.Copy().AddSeconds(1).SetLocale("ru").DiffForHumans())
 	s.Equal("2 недели назад", reference.Copy().SubWeeks(2).SetLocale("ru").DiffForHumans())
 	s.Equal("5 секунд назад", reference.Copy().SubSeconds(5).SetLocale("ru").DiffForHumans())
+	s.Equal("21 минуту назад", reference.Copy().SubMinutes(21).SetLocale("ru").DiffForHumans())
+	s.Equal("через 31 секунду", reference.Copy().AddSeconds(31).SetLocale("ru").DiffForHumans())
 
 	s.Equal("на 3 дня позже", reference.Copy().AddDays(3).SetLocale("ru").DiffForHumans(reference))
 	s.Equal("на 3 дня раньше", reference.Copy().SubDays(3).SetLocale("ru").DiffForHumans(reference))
@@ -997,6 +999,7 @@ func (s *DifferenceSuite) TestCarbon_DiffInString_Russian() {
 	s.Equal("1 секунда", reference.Copy().SubSeconds(1).SetLocale("ru").DiffInString())
 	s.Equal("-1 неделя", reference.Copy().AddWeeks(1).SetLocale("ru").DiffInString())
 	s.Equal("2 недели", reference.Copy().SubWeeks(2).SetLocale("ru").DiffInString())
+	s.Equal("21 минута", reference.Copy().SubMinutes(21).SetLocale("ru").DiffInString())
 
 	s.Equal("1 неделя", reference.Copy().AddWeeks(1).SetLocale("ru").DiffAbsInString())
 	s.Equal("1 минута", reference.Copy().AddMinutes(1).SetLocale("ru").DiffAbsInString())
