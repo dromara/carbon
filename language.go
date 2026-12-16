@@ -183,6 +183,17 @@ func pluralCategory(locale string, n int64) string {
 		if n == 1 {
 			return "one"
 		}
+	case "ar":
+		// "two" for 2, "few" for 3-10 (mod 100), "many" for 11-99 (mod 100), else "other"
+		switch r := n % 100; {
+		case n == 2:
+			return "two"
+		case r >= 3 && r <= 10:
+			return "few"
+		case r >= 11:
+			return "many"
+		}
+		return "other"
 	default:
 		return ""
 	}
@@ -193,14 +204,24 @@ func pluralCategory(locale string, n int64) string {
 }
 
 // picks the form of a "1 x|2 xs|3 xs|4 xs|%d xs" resource for a plural category: the first
-// form for "one", the second one for "few" and the last one for "other". The forms may start
-// with a literal count, which is replaced by the actual one.
-func translatePlural(slice []string, category, str string) string {
+// form for "one", the second one for "few" and the last one for "other". The Arabic resources
+// hold the five forms "one|two|few|many|other". The forms may start with a literal count,
+// which is replaced by the actual one.
+func translatePlural(locale string, slice []string, category, str string) string {
 	form := slice[len(slice)-1]
-	switch category {
-	case "one":
+	switch {
+	case category == "one":
 		form = slice[0]
-	case "few":
+	case locale == "ar" && len(slice) == 5:
+		switch category {
+		case "two":
+			form = slice[1]
+		case "few":
+			form = slice[2]
+		case "many":
+			form = slice[3]
+		}
+	case category == "few":
 		form = slice[1]
 	}
 	if strings.Contains(form, "%d") {
@@ -244,7 +265,7 @@ func (lang *Language) translate(unit string, value int64) string {
 		return strings.Replace(slice[0], "%d", str, 1)
 	}
 	if category := pluralCategory(locale, number); number > 1 && category != "" {
-		return translatePlural(slice, category, str)
+		return translatePlural(locale, slice, category, str)
 	}
 	if int64(len(slice)) <= number {
 		return strings.Replace(slice[len(slice)-1], "%d", str, 1)

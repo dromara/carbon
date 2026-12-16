@@ -325,6 +325,28 @@ func (s *LanguageSuite) TestLanguage_translate() {
 		s.Equal("10 months", lang.translate("month", 10))
 	})
 
+	// the counts and forms follow the CLDR "ar" plural rules: one, two, few (3-10 mod 100),
+	// many (11-99 mod 100) and other
+	s.Run("arabic plural forms", func() {
+		ar := NewLanguage().SetLocale("ar")
+		s.Equal("1 سنة", ar.translate("year", 1))
+		s.Equal("2 سنتين", ar.translate("year", 2))
+		s.Equal("3 سنوات", ar.translate("year", 3))
+		s.Equal("10 سنوات", ar.translate("year", 10))
+		s.Equal("11 سنة", ar.translate("year", 11))
+		s.Equal("99 سنة", ar.translate("year", 99))
+		s.Equal("100 سنة", ar.translate("year", 100))
+		s.Equal("103 سنوات", ar.translate("year", 103))
+		s.Equal("111 سنة", ar.translate("year", 111))
+		s.Equal("2 شهرين", ar.translate("month", 2))
+		s.Equal("5 أشهر", ar.translate("month", 5))
+		s.Equal("11 شهرًا", ar.translate("month", 11))
+		s.Equal("100 شهر", ar.translate("month", 100))
+		s.Equal("2 يومين", ar.translate("day", 2))
+		s.Equal("12 يومًا", ar.translate("day", 12))
+		s.Equal("-11 شهرًا", ar.translate("month", -11))
+	})
+
 	s.Run("slavic plural forms", func() {
 		uk := NewLanguage().SetLocale("uk")
 		s.Equal("день", uk.translate("day", 1))
