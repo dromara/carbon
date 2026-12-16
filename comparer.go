@@ -549,7 +549,10 @@ func (c *Carbon) isMonth(month time.Month) bool {
 func (c *Carbon) startOfWeekDate() (int, time.Month, int) {
 	stdTime := c.StdTime()
 	offset := (DaysPerWeek + int(stdTime.Weekday()) - int(c.WeekStartsAt())) % DaysPerWeek
-	return stdTime.AddDate(0, 0, -offset).Date()
+	// step back on the calendar date, not the clock: going back whole days
+	// from a clock time that does not exist on the target day lands a day early
+	year, month, day := stdTime.Date()
+	return time.Date(year, month, day-offset, MinHour, MinMinute, MinSecond, MinNanosecond, time.UTC).Date()
 }
 
 // isWeekday reports whether the current weekday matches the given weekday.

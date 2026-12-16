@@ -149,9 +149,9 @@ func (l *Lunar) ToGregorian(timezone ...string) *calendar.Gregorian {
 	if l.isLeapMonth {
 		offset += days
 	}
-	// https://github.com/dromara/carbon/issues/219
-	ts := int64(offset+l.day)*86400 - int64(2206512000)
-	g.Time = time.Unix(ts, 0).In(loc)
+	// count the days from 1900-01-31, the first day of lunar year 1900, as a
+	// wall-clock date in loc, the way FromStdTime counts them
+	g.Time = time.Date(minYear, time.January, 31+offset+l.day-1, 0, 0, 0, 0, loc)
 	return g
 }
 

@@ -509,6 +509,8 @@ func TestHebrew_jdn2hebrew(t *testing.T) {
 			month int
 			day   int
 		}{
+			{347998, 1, 7, 1},       // Hebrew epoch, estimated year clamped to 1
+			{348708, 3, 7, 1},       // 1 Tishri, estimated year advanced from 1 to 3
 			{1721426, 3761, 10, 18}, // 0001-01-01
 			{2458935, 5780, 1, 1},   // 2020-03-26, 1 Nisan
 			{2459580, 5782, 10, 27}, // 2021-12-31

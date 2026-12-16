@@ -69,13 +69,21 @@ func TestLunar_Gregorian(t *testing.T) {
 	})
 
 	t.Run("without timezone", func(t *testing.T) {
-		assert.Equal(t, "2023-03-01 16:00:00 +0000 UTC", NewLunar(2023, 2, 11, false).ToGregorian().String())
-		assert.Equal(t, "2023-03-31 16:00:00 +0000 UTC", NewLunar(2023, 2, 11, true).ToGregorian().String())
+		assert.Equal(t, "2023-03-02 00:00:00 +0000 UTC", NewLunar(2023, 2, 11, false).ToGregorian().String())
+		assert.Equal(t, "2023-04-01 00:00:00 +0000 UTC", NewLunar(2023, 2, 11, true).ToGregorian().String())
 	})
 
 	t.Run("with timezone", func(t *testing.T) {
 		assert.Equal(t, "2023-03-02 00:00:00 +0800 CST", NewLunar(2023, 2, 11, false).ToGregorian("PRC").String())
 		assert.Equal(t, "2023-04-01 00:00:00 +0800 CST", NewLunar(2023, 2, 11, true).ToGregorian("PRC").String())
+	})
+
+	t.Run("midnight of the same date in every timezone", func(t *testing.T) {
+		for _, timezone := range []string{"UTC", "Europe/Berlin", "America/New_York", "Asia/Kolkata", "PRC", "Asia/Tokyo"} {
+			assert.Equal(t, "2023-03-02 00:00:00", NewLunar(2023, 2, 11, false).ToGregorian(timezone).Time.Format("2006-01-02 15:04:05"), timezone)
+			assert.Equal(t, "2023-04-01 00:00:00", NewLunar(2023, 2, 11, true).ToGregorian(timezone).Time.Format("2006-01-02 15:04:05"), timezone)
+			assert.Equal(t, "1900-01-31 00:00:00", NewLunar(1900, 1, 1, false).ToGregorian(timezone).Time.Format("2006-01-02 15:04:05"), timezone)
+		}
 	})
 }
 
@@ -244,7 +252,11 @@ func TestLunar_ToWeekString(t *testing.T) {
 	t.Run("valid time", func(t *testing.T) {
 		l1 := FromStdTime(time.Date(2020, 8, 5, 0, 0, 0, 0, loc))
 		assert.Equal(t, "2020-06-16", l1.String())
-		assert.Equal(t, "周二", l1.ToWeekString())
+		assert.Equal(t, "周三", l1.ToWeekString())
+
+		l2 := FromStdTime(time.Date(2020, 4, 23, 0, 0, 0, 0, loc))
+		assert.Equal(t, "2020-04-01", l2.String())
+		assert.Equal(t, "周四", l2.ToWeekString())
 	})
 }
 

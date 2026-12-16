@@ -208,6 +208,24 @@ func (s *TravelerSuite) TestCarbon_SubDuration() {
 		s.Equal("2020-01-01 13:04:15 +0000 UTC", Parse("2020-01-01 13:14:15").SubDuration("10m").ToString())
 		s.Equal("2020-01-01 13:03:45 +0000 UTC", Parse("2020-01-01 13:14:15").SubDuration("10.5m").ToString())
 	})
+
+	s.Run("minimum duration", func() {
+		start := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
+		c := CreateFromStdTime(start)
+		for _, test := range []struct {
+			duration   string
+			nanosecond int
+		}{
+			{"-9223372036854775808ns", 854775808},
+			{"-9223372036854775807ns", 854775807},
+		} {
+			got := c.SubDuration(test.duration)
+			s.Require().NoError(got.Error)
+			want := time.Date(2292, time.April, 10, 23, 47, 16, test.nanosecond, time.UTC)
+			s.Equal(want, got.StdTime(), test.duration)
+		}
+		s.Equal(start, c.StdTime())
+	})
 }
 
 func (s *TravelerSuite) TestCarbon_AddCenturies() {
