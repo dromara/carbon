@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/dromara/carbon/v2/calendar"
-	"github.com/dromara/carbon/v2/calendar/julian"
 )
 
 type Locale string
@@ -51,8 +50,7 @@ func FromStdTime(t time.Time) (p *Persian) {
 	if t.IsZero() {
 		return nil
 	}
-	gjdn := int(julian.FromStdTime(time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location())).JD(0))
-	year, month, day := jdn2persian(gjdn)
+	year, month, day := jdn2persian(gregorian2jdn(t.Year(), int(t.Month()), t.Day()))
 	return &Persian{year: year, month: month, day: day}
 }
 
@@ -257,6 +255,14 @@ func nowruzJdn(year int) int {
 	gLeaps := gYear/4 - (gYear/100+1)*3/4 - 150
 	march := 20 + leaps - gLeaps
 	return 1461*(gYear+4800)/4 + 30 - 3*((gYear+4900)/100)/4 + march - 32075
+}
+
+// gregorian2jdn converts a proleptic Gregorian date, the calendar time.Time
+// uses, to its Julian Day Number. It is the inverse of the conversion in
+// ToGregorian, so dates before the 1582 reform round-trip as well.
+func gregorian2jdn(year, month, day int) int {
+	a := (month - 14) / 12
+	return 1461*(year+4800+a)/4 + 367*(month-2-12*a)/12 - 3*((year+4900+a)/100)/4 + day - 32075
 }
 
 // jdn2persian converts Julian Day Number to Persian date (year, month, day).

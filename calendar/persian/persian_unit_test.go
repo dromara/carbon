@@ -72,6 +72,18 @@ func TestFromStdTime(t *testing.T) {
 		assert.Equal(t, "1401-12-29", FromStdTime(time.Date(2023, 3, 20, 0, 0, 0, 0, loc)).String()) // Authority library result
 		assert.Equal(t, "1402-01-01", FromStdTime(time.Date(2023, 3, 21, 0, 0, 0, 0, loc)).String())
 	})
+
+	t.Run("before the gregorian reform", func(t *testing.T) {
+		// time.Time is proleptic Gregorian, so the day before 1582-10-15 is 1582-10-14
+		assert.Equal(t, "0961-07-22", FromStdTime(time.Date(1582, 10, 14, 0, 0, 0, 0, time.UTC)).String())
+		assert.Equal(t, "0961-07-23", FromStdTime(time.Date(1582, 10, 15, 0, 0, 0, 0, time.UTC)).String())
+		// 1 Farvardin 1 is 19 March 622 in the Julian calendar, 22 March 622 in the Gregorian one
+		assert.Equal(t, "0001-01-01", FromStdTime(time.Date(622, 3, 22, 0, 0, 0, 0, time.UTC)).String())
+
+		for _, p := range []*Persian{NewPersian(1, 1, 1), NewPersian(500, 6, 10), NewPersian(960, 12, 29)} {
+			assert.Equal(t, p.String(), FromStdTime(p.ToGregorian().Time).String())
+		}
+	})
 }
 
 func TestPersian_ToGregorian(t *testing.T) {
