@@ -1017,6 +1017,34 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Italian() {
 	s.Equal("3 giorni prima", reference.Copy().SubDays(3).SetLocale("it").DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Dutch() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 jaar geleden", reference.Copy().SubYears(3).SetLocale("nl").DiffForHumans())
+	s.Equal("1 jaar geleden", reference.Copy().SubYears(1).SetLocale("nl").DiffForHumans())
+	s.Equal("2 uur geleden", reference.Copy().SubHours(2).SetLocale("nl").DiffForHumans())
+	s.Equal("3 dagen geleden", reference.Copy().SubDays(3).SetLocale("nl").DiffForHumans())
+
+	s.Equal("over 3 dagen", reference.Copy().AddDays(3).SetLocale("nl").DiffForHumans())
+	s.Equal("over 5 jaar", reference.Copy().AddYears(5).SetLocale("nl").DiffForHumans())
+	s.Equal("over 1 uur", reference.Copy().AddHours(1).SetLocale("nl").DiffForHumans())
+	s.Equal("over 5 minuten", reference.Copy().AddMinutes(5).SetLocale("nl").DiffForHumans())
+
+	s.Equal("3 dagen later", reference.Copy().AddDays(3).SetLocale("nl").DiffForHumans(reference))
+	s.Equal("3 dagen eerder", reference.Copy().SubDays(3).SetLocale("nl").DiffForHumans(reference))
+	s.Equal("2 jaar later", reference.Copy().AddYears(2).SetLocale("nl").DiffForHumans(reference))
+}
+
+func (s *DifferenceSuite) TestCarbon_DiffInString_Dutch() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 jaar", reference.Copy().SubYears(3).SetLocale("nl").DiffInString())
+	s.Equal("5 uur", reference.Copy().SubHours(5).SetLocale("nl").DiffAbsInString())
+	s.Equal("2 maanden", reference.Copy().SubMonths(2).SetLocale("nl").DiffInString())
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicPlurals() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
