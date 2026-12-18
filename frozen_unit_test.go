@@ -40,6 +40,31 @@ func (s *FrozenSuite) TestSetTestNow() {
 	s.False(IsTestNow())
 }
 
+func TestNowWhileClearingTestNow(t *testing.T) {
+	frozen := Parse("2020-08-05")
+	t.Cleanup(ClearTestNow)
+
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 20000; i++ {
+			SetTestNow(frozen)
+			ClearTestNow()
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 20000; i++ {
+			if Now().IsInvalid() {
+				t.Error("Now returned an invalid time while the frozen clock was being cleared")
+				return
+			}
+		}
+	}()
+	wg.Wait()
+}
+
 func TestSleepConcurrentFrozenClock(t *testing.T) {
 	start := time.Date(2020, time.August, 5, 0, 0, 0, 0, time.UTC)
 	SetTestNow(CreateFromStdTime(start))

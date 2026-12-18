@@ -19,7 +19,7 @@ func NewLayoutType[T LayoutTyper](c *Carbon) *LayoutType[T] {
 // Scan implements "driver.Scanner" interface for LayoutType generic struct.
 func (t *LayoutType[T]) Scan(src any) error {
 	var c *Carbon
-	switch v := src.(type) {
+	switch v := scanSource(src).(type) {
 	case nil:
 		t.Carbon = nil
 		return nil
@@ -29,8 +29,6 @@ func (t *LayoutType[T]) Scan(src any) error {
 		c = Parse(v)
 	case StdTime:
 		c = CreateFromStdTime(v)
-	case *StdTime:
-		c = CreateFromStdTime(*v)
 	default:
 		return ErrFailedScan(v)
 	}

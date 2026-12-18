@@ -16,8 +16,11 @@ func Now(timezone ...string) *Carbon {
 	}
 	if IsTestNow() {
 		frozenNow.rw.RLock()
-		defer frozenNow.rw.RUnlock()
-		return frozenNow.testNow.Copy().SetLocation(loc)
+		testNow := frozenNow.testNow.Copy()
+		frozenNow.rw.RUnlock()
+		if testNow != nil {
+			return testNow.SetLocation(loc)
+		}
 	}
 	return CreateFromStdTime(time.Now().In(loc))
 }
