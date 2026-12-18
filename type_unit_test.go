@@ -1128,19 +1128,22 @@ func TestScanNullClearsPreviousValue(t *testing.T) {
 	}
 	for _, value := range values {
 		t.Run(fmt.Sprintf("%T", value), func(t *testing.T) {
-			if err := value.Scan(nil); err != nil {
-				t.Fatal(err)
-			}
-			got, err := value.Value()
-			if err != nil || got != nil {
-				t.Fatalf("Value after SQL NULL = %v, %v; want nil, nil", got, err)
-			}
-			if err := value.Scan(initial.StdTime()); err != nil {
-				t.Fatal(err)
-			}
-			got, err = value.Value()
-			if err != nil || got == nil {
-				t.Fatalf("Value after scanning a date = %v, %v", got, err)
+			for _, null := range []any{nil, (*time.Time)(nil)} {
+				if err := value.Scan(null); err != nil {
+					t.Fatal(err)
+				}
+				got, err := value.Value()
+				if err != nil || got != nil {
+					t.Fatalf("Value after Scan(%T) = %v, %v; want nil, nil", null, got, err)
+				}
+				date := initial.StdTime()
+				if err := value.Scan(&date); err != nil {
+					t.Fatal(err)
+				}
+				got, err = value.Value()
+				if err != nil || got == nil {
+					t.Fatalf("Value after scanning a date = %v, %v", got, err)
+				}
 			}
 		})
 	}
