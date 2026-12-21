@@ -822,6 +822,14 @@ func (s *TravelerSuite) TestCarbon_AddYearsNoOverflow() {
 		s.Equal("2022-01-01", Parse("2020-01-01").AddYearsNoOverflow(2).ToDateString())
 		s.Equal("2023-02-28", Parse("2020-02-29").AddYearsNoOverflow(3).ToDateString())
 	})
+
+	s.Run("clock change at midnight", func() {
+		// the Azores skip 00:00-01:00 on 2024-03-31, so 00:30 does not exist
+		// on that day, but March 2024 still has 31 days
+		c := Parse("2023-03-31 00:30:00", "Atlantic/Azores")
+		s.True(c.AddYearsNoOverflow(1).Eq(c.AddYears(1)))
+		s.Equal("2024-03-31 00:30:00 +0000 UTC", c.AddYearsNoOverflow(1).ToString("UTC"))
+	})
 }
 
 func (s *TravelerSuite) TestCarbon_AddYear() {
@@ -1376,6 +1384,14 @@ func (s *TravelerSuite) TestCarbon_AddMonthsNoOverflow() {
 		c = c.SubMonthNoOverflow()
 		c = c.StartOfWeek()
 		s.Equal("2025-05-11", c.ToDateString())
+	})
+
+	s.Run("clock change at midnight", func() {
+		// the Azores skip 00:00-01:00 on 2024-03-31, so 00:30 does not exist
+		// on that day, but March 2024 still has 31 days
+		c := Parse("2024-01-31 00:30:00", "Atlantic/Azores")
+		s.True(c.AddMonthsNoOverflow(2).Eq(c.AddMonths(2)))
+		s.Equal("2024-03-31 00:30:00 +0000 UTC", c.AddMonthsNoOverflow(2).ToString("UTC"))
 	})
 }
 
