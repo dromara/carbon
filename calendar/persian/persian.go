@@ -108,6 +108,33 @@ func (p *Persian) Day() int {
 	return p.day
 }
 
+// DaysInMonth gets the total days in the Persian month.
+func (p *Persian) DaysInMonth() int {
+	if !p.IsValid() {
+		return 0
+	}
+	return p.daysInMonth()
+}
+
+// DaysInYear gets the total days in the Persian year.
+func (p *Persian) DaysInYear() int {
+	if !p.IsValid() {
+		return 0
+	}
+	if p.IsLeapYear() {
+		return 366
+	}
+	return 365
+}
+
+// DayOfYear gets the day of the Persian year, starting at 1.
+func (p *Persian) DayOfYear() int {
+	if !p.IsValid() {
+		return 0
+	}
+	return getPersianJdn(p.year, p.month, p.day) - getPersianJdn(p.year, 1, 1) + 1
+}
+
 // String implements the "Stringer" interface for Persian.
 func (p *Persian) String() string {
 	if !p.IsValid() {
@@ -162,17 +189,17 @@ func (p *Persian) IsValid() bool {
 	if p.year < 1 || p.year > 9999 || p.month <= 0 || p.month > 12 || p.day <= 0 || p.day > 31 {
 		return false
 	}
-	// Check month-specific day validation
-	if p.month > 6 && p.month <= 11 && p.day > 30 {
-		return false
+	return p.day <= p.daysInMonth()
+}
+
+func (p *Persian) daysInMonth() int {
+	if p.month <= 6 {
+		return 31
 	}
-	if p.month == 12 {
-		// Use IsLeapYear method
-		if (!p.IsLeapYear() && p.day > 29) || (p.IsLeapYear() && p.day > 30) {
-			return false
-		}
+	if p.month <= 11 || p.IsLeapYear() {
+		return 30
 	}
-	return true
+	return 29
 }
 
 // IsLeapYear reports whether the Persian year is a leap year.

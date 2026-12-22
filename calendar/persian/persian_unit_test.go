@@ -56,6 +56,38 @@ func TestNewPersian(t *testing.T) {
 	})
 }
 
+func TestPersian_DayCounts(t *testing.T) {
+	tests := []struct {
+		year, month, day                   int
+		daysInMonth, daysInYear, dayOfYear int
+	}{
+		{1402, 1, 1, 31, 365, 1},
+		{1402, 6, 31, 31, 365, 186},
+		{1402, 7, 1, 30, 365, 187},
+		{1402, 11, 30, 30, 365, 336},
+		{1402, 12, 29, 29, 365, 365},
+		{1403, 12, 30, 30, 366, 366},
+		{1404, 1, 1, 31, 365, 1},
+		{1, 1, 1, 31, 365, 1},
+	}
+	for _, tt := range tests {
+		p := NewPersian(tt.year, tt.month, tt.day)
+		t.Run(p.String(), func(t *testing.T) {
+			assert.Equal(t, tt.daysInMonth, p.DaysInMonth())
+			assert.Equal(t, tt.daysInYear, p.DaysInYear())
+			assert.Equal(t, tt.dayOfYear, p.DayOfYear())
+		})
+	}
+
+	t.Run("invalid dates", func(t *testing.T) {
+		for _, p := range []*Persian{nil, new(Persian), NewPersian(1402, 12, 30), NewPersian(1402, 13, 1), NewPersian(10000, 1, 1)} {
+			assert.Zero(t, p.DaysInMonth())
+			assert.Zero(t, p.DaysInYear())
+			assert.Zero(t, p.DayOfYear())
+		}
+	})
+}
+
 func TestFromStdTime(t *testing.T) {
 	loc, _ := time.LoadLocation("Asia/Tehran")
 
