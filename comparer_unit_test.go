@@ -924,6 +924,38 @@ func (s *ComparerSuite) TestCarbon_IsYesterday() {
 		s.False(Tomorrow().IsYesterday())
 		s.False(Parse("2025-03-01").IsYesterday())
 	})
+
+	s.Run("invalid test time", func() {
+		SetTestNow(Parse("xxx"))
+		defer ClearTestNow()
+
+		s.False(NewCarbon().SubDay().IsYesterday())
+	})
+
+	s.Run("spring forward", func() {
+		SetTestNow(Parse("2025-03-10 00:30:00", NewYork))
+		defer ClearTestNow()
+
+		s.True(Parse("2025-03-09", NewYork).IsYesterday())
+		s.False(Parse("2025-03-08", NewYork).IsYesterday())
+	})
+
+	s.Run("fall back", func() {
+		SetTestNow(Parse("2025-11-02 23:30:00", NewYork))
+		defer ClearTestNow()
+
+		s.True(Parse("2025-11-01", NewYork).IsYesterday())
+		s.False(Now(NewYork).IsYesterday())
+	})
+
+	s.Run("clock change at midnight", func() {
+		// Santiago skipped 00:30 on September 8.
+		SetTestNow(Parse("2024-09-09 00:30:00", "America/Santiago"))
+		defer ClearTestNow()
+
+		s.True(Parse("2024-09-08 12:00:00", "America/Santiago").IsYesterday())
+		s.False(Parse("2024-09-07", "America/Santiago").IsYesterday())
+	})
 }
 
 func (s *ComparerSuite) TestCarbon_IsToday() {
@@ -975,6 +1007,29 @@ func (s *ComparerSuite) TestCarbon_IsTomorrow() {
 		s.False(Now().IsTomorrow())
 		s.True(Tomorrow().IsTomorrow())
 		s.False(Parse("2025-03-01").IsTomorrow())
+	})
+
+	s.Run("invalid test time", func() {
+		SetTestNow(Parse("xxx"))
+		defer ClearTestNow()
+
+		s.False(NewCarbon().AddDay().IsTomorrow())
+	})
+
+	s.Run("spring forward", func() {
+		SetTestNow(Parse("2025-03-08 23:30:00", NewYork))
+		defer ClearTestNow()
+
+		s.True(Parse("2025-03-09", NewYork).IsTomorrow())
+		s.False(Parse("2025-03-10", NewYork).IsTomorrow())
+	})
+
+	s.Run("fall back", func() {
+		SetTestNow(Parse("2025-11-02 00:30:00", NewYork))
+		defer ClearTestNow()
+
+		s.True(Parse("2025-11-03", NewYork).IsTomorrow())
+		s.False(Now(NewYork).IsTomorrow())
 	})
 }
 
