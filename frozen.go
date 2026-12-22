@@ -14,7 +14,7 @@ type FrozenNow struct {
 
 var frozenNow = &FrozenNow{}
 
-// SetTestNow sets a test Carbon instance for now.
+// SetTestNow sets a copy of the given Carbon instance for now.
 func SetTestNow(c *Carbon) {
 	if c == nil {
 		return
@@ -23,7 +23,7 @@ func SetTestNow(c *Carbon) {
 	frozenNow.rw.Lock()
 	defer frozenNow.rw.Unlock()
 
-	frozenNow.testNow = c
+	frozenNow.testNow = c.Copy()
 	atomic.StoreInt32(&frozenNow.isFrozen, 1)
 }
 

@@ -40,6 +40,45 @@ func (s *FrozenSuite) TestSetTestNow() {
 	s.False(IsTestNow())
 }
 
+func (s *FrozenSuite) TestSetTestNowSnapshotsInput() {
+	start := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(start)
+	s.T().Cleanup(ClearTestNow)
+
+	start.SetDate(2020, 9, 1)
+	s.Equal("2020-08-05 13:14:15", Now(UTC).ToDateTimeString())
+
+	Sleep(time.Second)
+	s.Equal("2020-08-05 13:14:16", Now(UTC).ToDateTimeString())
+	s.Equal("2020-09-01 13:14:15", start.ToDateTimeString())
+}
+
+func TestNowWhileMutatingFrozenInput(t *testing.T) {
+	start := Parse("2020-08-05 13:14:15", UTC)
+	want := start.StdTime()
+	SetTestNow(start)
+	t.Cleanup(ClearTestNow)
+
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 1000; i++ {
+			start.SetDay(1 + i%28)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 1000; i++ {
+			if got := Now(UTC).StdTime(); !got.Equal(want) {
+				t.Errorf("frozen time = %s, want %s", got, want)
+				return
+			}
+		}
+	}()
+	wg.Wait()
+}
+
 func TestNowWhileClearingTestNow(t *testing.T) {
 	frozen := Parse("2020-08-05")
 	t.Cleanup(ClearTestNow)
