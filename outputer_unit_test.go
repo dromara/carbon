@@ -1156,7 +1156,16 @@ func (s *OutputerSuite) TestCarbon_ToHttpString() {
 	s.Run("valid carbon", func() {
 		s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", Parse("2020-08-05 13:14:15").ToHttpString())
 		s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", Parse("2020-08-05T13:14:15.999999999+00:00").ToHttpString())
-		s.Equal("Wed, 05 Aug 2020 00:00:00 GMT", Parse("2020-08-05", PRC).ToHttpString(PRC))
+		s.Equal("Tue, 04 Aug 2020 16:00:00 GMT", Parse("2020-08-05", PRC).ToHttpString(PRC))
+	})
+
+	s.Run("same instant in every timezone", func() {
+		c := Parse("2020-08-05 13:14:15")
+		for _, timezone := range []string{UTC, PRC, NewYork} {
+			s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", c.ToHttpString(timezone))
+			s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", c.Copy().SetTimezone(timezone).ToHttpString())
+		}
+		s.Equal(UTC, c.Timezone())
 	})
 }
 

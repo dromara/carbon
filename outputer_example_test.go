@@ -423,7 +423,7 @@ func ExampleCarbon_ToHttpString() {
 
 	// Output:
 	// Wed, 05 Aug 2020 13:14:15 GMT
-	// Wed, 05 Aug 2020 00:00:00 GMT
+	// Tue, 04 Aug 2020 16:00:00 GMT
 }
 
 func ExampleCarbon_ToIso8601String() {
