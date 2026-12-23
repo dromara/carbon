@@ -450,39 +450,43 @@ func (c *Carbon) ToIso8601NanoString(timezone ...string) string {
 }
 
 // ToIso8601ZuluString outputs a string in "2006-01-02T15:04:05Z" layout.
+// The time is converted to UTC first, as "Z" means UTC.
 func (c *Carbon) ToIso8601ZuluString(timezone ...string) string {
 	c = c.inTimezone(timezone...)
 	if c.IsInvalid() {
 		return ""
 	}
-	return c.StdTime().Format(ISO8601ZuluLayout)
+	return c.StdTime().UTC().Format(ISO8601ZuluLayout)
 }
 
 // ToIso8601ZuluMilliString outputs a string in "2006-01-02T15:04:05.999Z" layout.
+// The time is converted to UTC first, as "Z" means UTC.
 func (c *Carbon) ToIso8601ZuluMilliString(timezone ...string) string {
 	c = c.inTimezone(timezone...)
 	if c.IsInvalid() {
 		return ""
 	}
-	return c.StdTime().Format(ISO8601ZuluMilliLayout)
+	return c.StdTime().UTC().Format(ISO8601ZuluMilliLayout)
 }
 
 // ToIso8601ZuluMicroString outputs a string in "2006-01-02T15:04:05.999999Z" layout.
+// The time is converted to UTC first, as "Z" means UTC.
 func (c *Carbon) ToIso8601ZuluMicroString(timezone ...string) string {
 	c = c.inTimezone(timezone...)
 	if c.IsInvalid() {
 		return ""
 	}
-	return c.StdTime().Format(ISO8601ZuluMicroLayout)
+	return c.StdTime().UTC().Format(ISO8601ZuluMicroLayout)
 }
 
 // ToIso8601ZuluNanoString outputs a string in "2006-01-02T15:04:05.999999999Z" layout.
+// The time is converted to UTC first, as "Z" means UTC.
 func (c *Carbon) ToIso8601ZuluNanoString(timezone ...string) string {
 	c = c.inTimezone(timezone...)
 	if c.IsInvalid() {
 		return ""
 	}
-	return c.StdTime().Format(ISO8601ZuluNanoLayout)
+	return c.StdTime().UTC().Format(ISO8601ZuluNanoLayout)
 }
 
 // ToRfc822String outputs a string in "02 Jan 06 15:04 MST" layout.
