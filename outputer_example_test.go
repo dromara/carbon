@@ -468,7 +468,7 @@ func ExampleCarbon_ToIso8601ZuluString() {
 
 	// Output:
 	// 2020-08-05T13:14:15Z
-	// 2020-08-05T00:00:00Z
+	// 2020-08-04T16:00:00Z
 }
 
 func ExampleCarbon_ToIso8601ZuluMilliString() {
@@ -477,7 +477,7 @@ func ExampleCarbon_ToIso8601ZuluMilliString() {
 
 	// Output:
 	// 2020-08-05T13:14:15.999Z
-	// 2020-08-05T00:00:00Z
+	// 2020-08-04T16:00:00Z
 }
 
 func ExampleCarbon_ToIso8601ZuluMicroString() {
@@ -486,7 +486,7 @@ func ExampleCarbon_ToIso8601ZuluMicroString() {
 
 	// Output:
 	// 2020-08-05T13:14:15.999999Z
-	// 2020-08-05T00:00:00Z
+	// 2020-08-04T16:00:00Z
 }
 
 func ExampleCarbon_ToIso8601ZuluNanoString() {
@@ -495,7 +495,7 @@ func ExampleCarbon_ToIso8601ZuluNanoString() {
 
 	// Output:
 	// 2020-08-05T13:14:15.999999999Z
-	// 2020-08-05T00:00:00Z
+	// 2020-08-04T16:00:00Z
 }
 
 func ExampleCarbon_ToRfc822String() {

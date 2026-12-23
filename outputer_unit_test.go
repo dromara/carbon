@@ -1281,7 +1281,16 @@ func (s *OutputerSuite) TestCarbon_ToIso8601ZuluString() {
 	s.Run("valid carbon", func() {
 		s.Equal("2020-08-05T13:14:15Z", Parse("2020-08-05 13:14:15").ToIso8601ZuluString())
 		s.Equal("2020-08-05T13:14:15Z", Parse("2020-08-05T13:14:15.999999999+00:00").ToIso8601ZuluString())
-		s.Equal("2020-08-05T00:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluString(PRC))
+		s.Equal("2020-08-04T16:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluString(PRC))
+	})
+
+	s.Run("same instant in every timezone", func() {
+		c := Parse("2020-08-05 13:14:15")
+		for _, timezone := range []string{UTC, PRC, NewYork} {
+			s.Equal("2020-08-05T13:14:15Z", c.ToIso8601ZuluString(timezone))
+			s.Equal("2020-08-05T13:14:15Z", c.Copy().SetTimezone(timezone).ToIso8601ZuluString())
+		}
+		s.Equal(UTC, c.Timezone())
 	})
 }
 
@@ -1306,7 +1315,16 @@ func (s *OutputerSuite) TestCarbon_ToIso8601ZuluMilliString() {
 	s.Run("valid carbon", func() {
 		s.Equal("2020-08-05T13:14:15Z", Parse("2020-08-05 13:14:15").ToIso8601ZuluMilliString())
 		s.Equal("2020-08-05T13:14:15.999Z", Parse("2020-08-05T13:14:15.999999999+00:00").ToIso8601ZuluMilliString())
-		s.Equal("2020-08-05T00:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluMilliString(PRC))
+		s.Equal("2020-08-04T16:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluMilliString(PRC))
+	})
+
+	s.Run("same instant in every timezone", func() {
+		c := Parse("2020-08-05 13:14:15")
+		for _, timezone := range []string{UTC, PRC, NewYork} {
+			s.Equal("2020-08-05T13:14:15Z", c.ToIso8601ZuluMilliString(timezone))
+			s.Equal("2020-08-05T13:14:15Z", c.Copy().SetTimezone(timezone).ToIso8601ZuluMilliString())
+		}
+		s.Equal(UTC, c.Timezone())
 	})
 }
 
@@ -1331,7 +1349,16 @@ func (s *OutputerSuite) TestCarbon_ToIso8601ZuluMicroString() {
 	s.Run("valid carbon", func() {
 		s.Equal("2020-08-05T13:14:15Z", Parse("2020-08-05 13:14:15").ToIso8601ZuluMicroString())
 		s.Equal("2020-08-05T13:14:15.999999Z", Parse("2020-08-05T13:14:15.999999999+00:00").ToIso8601ZuluMicroString())
-		s.Equal("2020-08-05T00:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluMicroString(PRC))
+		s.Equal("2020-08-04T16:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluMicroString(PRC))
+	})
+
+	s.Run("same instant in every timezone", func() {
+		c := Parse("2020-08-05 13:14:15")
+		for _, timezone := range []string{UTC, PRC, NewYork} {
+			s.Equal("2020-08-05T13:14:15Z", c.ToIso8601ZuluMicroString(timezone))
+			s.Equal("2020-08-05T13:14:15Z", c.Copy().SetTimezone(timezone).ToIso8601ZuluMicroString())
+		}
+		s.Equal(UTC, c.Timezone())
 	})
 }
 
@@ -1356,7 +1383,16 @@ func (s *OutputerSuite) TestCarbon_ToIso8601ZuluNanoString() {
 	s.Run("valid carbon", func() {
 		s.Equal("2020-08-05T13:14:15Z", Parse("2020-08-05 13:14:15").ToIso8601ZuluNanoString())
 		s.Equal("2020-08-05T13:14:15.999999999Z", Parse("2020-08-05T13:14:15.999999999+00:00").ToIso8601ZuluNanoString())
-		s.Equal("2020-08-05T00:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluNanoString(PRC))
+		s.Equal("2020-08-04T16:00:00Z", Parse("2020-08-05", PRC).ToIso8601ZuluNanoString(PRC))
+	})
+
+	s.Run("same instant in every timezone", func() {
+		c := Parse("2020-08-05 13:14:15")
+		for _, timezone := range []string{UTC, PRC, NewYork} {
+			s.Equal("2020-08-05T13:14:15Z", c.ToIso8601ZuluNanoString(timezone))
+			s.Equal("2020-08-05T13:14:15Z", c.Copy().SetTimezone(timezone).ToIso8601ZuluNanoString())
+		}
+		s.Equal(UTC, c.Timezone())
 	})
 }
 
