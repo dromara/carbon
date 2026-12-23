@@ -163,6 +163,17 @@ func (s *ParserSuite) TestParse() {
 		}
 	})
 
+	s.Run("24-hour clock without zero padding after T", func() {
+		s.Equal("2020-08-05 01:14:15 +0000 UTC", Parse("2020-8-5T1:14:15").ToString())
+		s.Equal("2020-08-05 13:14:15 +0000 UTC", Parse("2020-8-5T13:14:15").ToString())
+		s.Equal("2020-08-05 13:14:15.999 +0000 UTC", Parse("2020-8-5T13:14:15.999").ToString())
+		s.Equal("2020-08-05 20:14:15 +0000 UTC", Parse("2020-8-5T13:14:15-0700").ToString())
+		s.Equal("2020-08-05 20:14:15.999 +0000 UTC", Parse("2020-8-5T13:14:15.999-0700").ToString())
+		// the parsed layout is also the output layout
+		s.Equal("2020-8-5T00:14:15", Parse("2020-8-5T00:14:15").String())
+		s.Equal("2020-8-5T20:14:15+0000", Parse("2020-8-5T13:14:15-0700").String())
+	})
+
 	// https://github.com/dromara/carbon/issues/202
 	s.Run("issue202", func() {
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-01-08T09:02:48").ToString())
