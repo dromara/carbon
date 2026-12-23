@@ -215,11 +215,6 @@ func (p *Persian) IsLeapYear() bool {
 
 // getPersianYear gets the Persian year from Julian Day Number.
 func getPersianYear(jdn int) int {
-	days := jdn - persianEpoch
-	year := 474 + days/365
-	if year < 1 || year > 9999 {
-		return -1
-	}
 	low := 1
 	high := 9999
 	for low <= high {

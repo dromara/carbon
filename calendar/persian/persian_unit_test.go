@@ -118,6 +118,29 @@ func TestFromStdTime(t *testing.T) {
 	})
 }
 
+func TestPersian_ConversionYearRange(t *testing.T) {
+	for _, year := range []int{1, 9500, 9999} {
+		for _, month := range []int{1, 6, 12} {
+			for _, day := range []int{1, 29} {
+				p := NewPersian(year, month, day)
+				assert.True(t, p.IsValid())
+				assert.Equal(t, p.String(), FromStdTime(p.ToGregorian().Time).String())
+			}
+		}
+	}
+
+	first := NewPersian(1, 1, 1).ToGregorian().Time
+	assert.False(t, FromStdTime(first.AddDate(0, 0, -1)).IsValid())
+
+	last := NewPersian(9999, 12, 29)
+	if last.IsLeapYear() {
+		last = NewPersian(9999, 12, 30)
+	}
+	lastDay := last.ToGregorian().Time
+	assert.Equal(t, last.String(), FromStdTime(lastDay).String())
+	assert.False(t, FromStdTime(lastDay.AddDate(0, 0, 1)).IsValid())
+}
+
 func TestPersian_ToGregorian(t *testing.T) {
 	t.Run("invalid persian", func(t *testing.T) {
 		assert.Empty(t, new(Persian).ToGregorian().String())
