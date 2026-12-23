@@ -1453,6 +1453,22 @@ func (s *SetterSuite) TestCarbon_SetMinute() {
 		s.Equal("2020-02-01 00:24:00 +0000 UTC", Parse("2020-02-01").SetMinute(24).ToString())
 		s.Equal("2020-02-28 01:00:00 +0000 UTC", Parse("2020-02-28").SetMinute(60).ToString())
 	})
+
+	s.Run("repeated hour", func() {
+		// New York repeats 01:00-02:00 on 2024-11-03, this is the second 01:30
+		c := Parse("2024-11-03 06:30:15.5", "UTC").SetTimezone("America/New_York")
+		s.Equal("2024-11-03T01:00:15.5-05:00", c.Copy().SetMinute(0).ToRfc3339NanoString())
+		s.Equal("2024-11-03T01:59:15.5-05:00", c.Copy().SetMinute(59).ToRfc3339NanoString())
+		s.Equal("2024-11-03T02:00:15.5-05:00", c.Copy().SetMinute(60).ToRfc3339NanoString())
+	})
+
+	s.Run("repeated half hour", func() {
+		// Lord Howe goes back from 02:00 to 01:30 on 2024-04-07, this is the
+		// second 01:45, and 01:15 happens only once, before the change
+		c := Parse("2024-04-06 15:15:00", "UTC").SetTimezone("Australia/Lord_Howe")
+		s.Equal("2024-04-07T01:30:00+10:30", c.Copy().SetMinute(30).ToRfc3339String())
+		s.Equal("2024-04-07T01:15:00+11:00", c.Copy().SetMinute(15).ToRfc3339String())
+	})
 }
 
 func (s *SetterSuite) TestCarbon_SetSecond() {
@@ -1486,6 +1502,13 @@ func (s *SetterSuite) TestCarbon_SetSecond() {
 		s.Equal("2020-02-01 00:00:24 +0000 UTC", Parse("2020-02-01").SetSecond(24).ToString())
 		s.Equal("2020-02-28 00:01:00 +0000 UTC", Parse("2020-02-28").SetSecond(60).ToString())
 	})
+
+	s.Run("repeated hour", func() {
+		// New York repeats 01:00-02:00 on 2024-11-03, this is the second 01:30
+		c := Parse("2024-11-03 06:30:15.5", "UTC").SetTimezone("America/New_York")
+		s.Equal("2024-11-03T01:30:00.5-05:00", c.Copy().SetSecond(0).ToRfc3339NanoString())
+		s.True(c.Copy().SetSecond(15).Eq(c))
+	})
 }
 
 func (s *SetterSuite) TestCarbon_SetMillisecond() {
@@ -1517,6 +1540,13 @@ func (s *SetterSuite) TestCarbon_SetMillisecond() {
 	s.Run("valid carbon", func() {
 		s.Equal("2020-01-01 00:00:00.1 +0000 UTC", Parse("2020-01-01").SetMillisecond(100).ToString())
 		s.Equal("2020-01-01 00:00:00.999 +0000 UTC", Parse("2020-01-01").SetMillisecond(999).ToString())
+	})
+
+	s.Run("repeated hour", func() {
+		// New York repeats 01:00-02:00 on 2024-11-03, this is the second 01:30
+		c := Parse("2024-11-03 06:30:15.5", "UTC").SetTimezone("America/New_York")
+		s.Equal("2024-11-03T01:30:15.999-05:00", c.Copy().SetMillisecond(999).ToRfc3339NanoString())
+		s.True(c.Copy().SetMillisecond(0).Eq(c.StartOfSecond()))
 	})
 }
 
@@ -1550,6 +1580,13 @@ func (s *SetterSuite) TestCarbon_SetMicrosecond() {
 		s.Equal("2020-01-01 00:00:00.1 +0000 UTC", Parse("2020-01-01").SetMicrosecond(100000).ToString())
 		s.Equal("2020-01-01 00:00:00.999999 +0000 UTC", Parse("2020-01-01").SetMicrosecond(999999).ToString())
 	})
+
+	s.Run("repeated hour", func() {
+		// New York repeats 01:00-02:00 on 2024-11-03, this is the second 01:30
+		c := Parse("2024-11-03 06:30:15.5", "UTC").SetTimezone("America/New_York")
+		s.Equal("2024-11-03T01:30:15.999999-05:00", c.Copy().SetMicrosecond(999999).ToRfc3339NanoString())
+		s.True(c.Copy().SetMicrosecond(0).Eq(c.StartOfSecond()))
+	})
 }
 
 func (s *SetterSuite) TestCarbon_SetNanosecond() {
@@ -1581,5 +1618,12 @@ func (s *SetterSuite) TestCarbon_SetNanosecond() {
 	s.Run("valid carbon", func() {
 		s.Equal("2020-01-01 00:00:00.1 +0000 UTC", Parse("2020-01-01").SetNanosecond(100000000).ToString())
 		s.Equal("2020-01-01 00:00:00.999999999 +0000 UTC", Parse("2020-01-01").SetNanosecond(999999999).ToString())
+	})
+
+	s.Run("repeated hour", func() {
+		// New York repeats 01:00-02:00 on 2024-11-03, this is the second 01:30
+		c := Parse("2024-11-03 06:30:15.5", "UTC").SetTimezone("America/New_York")
+		s.Equal("2024-11-03T01:30:15.999999999-05:00", c.Copy().SetNanosecond(999999999).ToRfc3339NanoString())
+		s.True(c.Copy().SetNanosecond(0).Eq(c.StartOfSecond()))
 	})
 }

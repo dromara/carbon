@@ -7,16 +7,16 @@
   "short_weeks": "zo|ma|di|wo|do|vr|za",
   "seasons": "Lente|Zomer|Herfst|Winter",
   "constellations": "Ram|Stier|Tweelingen|Kreeft|Leeuw|Maagd|Weegschaal|Schorpioen|Boogschutter|Steenbok|Waterman|Vissen",
-  "year": "1 jaar|%d jaren",
+  "year": "1 jaar|%d jaar",
   "month": "1 maand|%d maanden",
   "week": "1 week|%d weken",
   "day": "1 dag|%d dagen",
-  "hour": "1 uur|%d uren",
+  "hour": "1 uur|%d uur",
   "minute": "1 minuut|%d minuten",
   "second": "1 seconde|%d seconden",
   "now": "zojuist",
   "ago": "%s geleden",
-  "from_now": "%s vanaf nu",
-  "before": "%s voor",
-  "after": "%s na"
+  "from_now": "over %s",
+  "before": "%s eerder",
+  "after": "%s later"
 }

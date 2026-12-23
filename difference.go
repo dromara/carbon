@@ -288,31 +288,28 @@ func (c *Carbon) DiffForHumans(carbon ...*Carbon) string {
 	}
 
 	unit, value := c.diff(end)
-	translation := c.lang.translate(unit, getAbsValue(value))
 	if unit == "now" {
-		return translation
+		return c.lang.translate(unit, value)
 	}
+
+	isBefore := value > 0
+	phrase := "after"
+	switch {
+	case isBefore && len(carbon) == 0:
+		phrase = "ago"
+	case isBefore:
+		phrase = "before"
+	case len(carbon) == 0:
+		phrase = "from_now"
+	}
+	translation := c.lang.translate(c.lang.relativeKey(unit, phrase), getAbsValue(value))
 
 	// Concurrent-safe access to language resources
 	c.lang.rw.RLock()
-	resources := c.lang.resources
-	ago := resources["ago"]
-	before := resources["before"]
-	fromNow := resources["from_now"]
-	after := resources["after"]
+	format := c.lang.resources[phrase]
 	c.lang.rw.RUnlock()
 
-	isBefore := value > 0
-	if isBefore && len(carbon) == 0 {
-		return strings.Replace(ago, "%s", translation, 1)
-	}
-	if isBefore && len(carbon) > 0 {
-		return strings.Replace(before, "%s", translation, 1)
-	}
-	if !isBefore && len(carbon) == 0 {
-		return strings.Replace(fromNow, "%s", translation, 1)
-	}
-	return strings.Replace(after, "%s", translation, 1)
+	return strings.Replace(format, "%s", translation, 1)
 }
 
 // gets the difference for unit and value.

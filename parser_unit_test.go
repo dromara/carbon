@@ -14,6 +14,32 @@ func TestParserSuite(t *testing.T) {
 	suite.Run(t, new(ParserSuite))
 }
 
+func (s *ParserSuite) TestParseRelativeTimezone() {
+	previous := DefaultTimezone
+	DefaultTimezone = UTC
+	s.T().Cleanup(func() {
+		DefaultTimezone = previous
+		ClearTestNow()
+	})
+
+	SetTestNow(Parse("2025-11-02 00:30:00", NewYork))
+	s.Equal("2025-11-02 00:30:00", Parse("now", NewYork).ToDateTimeString())
+	s.Equal("2025-11-03 00:30:00", Parse("tomorrow", NewYork).ToDateTimeString())
+	s.Equal("2025-11-01 00:30:00", Parse("yesterday", NewYork).ToDateTimeString())
+
+	SetTestNow(Parse("2025-11-03 00:30:00", NewYork))
+	s.Equal("2025-11-02 00:30:00", Parse("yesterday", NewYork).ToDateTimeString())
+
+	SetTestNow(Parse("2025-03-09 00:30:00", NewYork))
+	s.Equal("2025-03-10 00:30:00", Parse("tomorrow", NewYork).ToDateTimeString())
+
+	SetTestNow(Parse("2025-03-10 00:30:00", NewYork))
+	s.Equal("2025-03-09 00:30:00", Parse("yesterday", NewYork).ToDateTimeString())
+	s.True(Parse("now", "invalid timezone").HasError())
+	s.True(Parse("yesterday", "invalid timezone").HasError())
+	s.True(Parse("tomorrow", "invalid timezone").HasError())
+}
+
 func (s *ParserSuite) TestParse() {
 	s.Run("empty value", func() {
 		c := Parse("")
@@ -135,6 +161,17 @@ func (s *ParserSuite) TestParse() {
 			s.False(right.HasError())
 			s.Equal(left.Timestamp(), right.Timestamp())
 		}
+	})
+
+	s.Run("24-hour clock without zero padding after T", func() {
+		s.Equal("2020-08-05 01:14:15 +0000 UTC", Parse("2020-8-5T1:14:15").ToString())
+		s.Equal("2020-08-05 13:14:15 +0000 UTC", Parse("2020-8-5T13:14:15").ToString())
+		s.Equal("2020-08-05 13:14:15.999 +0000 UTC", Parse("2020-8-5T13:14:15.999").ToString())
+		s.Equal("2020-08-05 20:14:15 +0000 UTC", Parse("2020-8-5T13:14:15-0700").ToString())
+		s.Equal("2020-08-05 20:14:15.999 +0000 UTC", Parse("2020-8-5T13:14:15.999-0700").ToString())
+		// the parsed layout is also the output layout
+		s.Equal("2020-8-5T00:14:15", Parse("2020-8-5T00:14:15").String())
+		s.Equal("2020-8-5T20:14:15+0000", Parse("2020-8-5T13:14:15-0700").String())
 	})
 
 	// https://github.com/dromara/carbon/issues/202

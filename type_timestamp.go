@@ -29,7 +29,7 @@ func NewTimestampType[T TimestampTyper](c *Carbon) *TimestampType[T] {
 // Scan implements "driver.Scanner" interface for TimestampType generic struct.
 func (t *TimestampType[T]) Scan(src any) (err error) {
 	var c *Carbon
-	switch v := src.(type) {
+	switch v := scanSource(src).(type) {
 	case nil:
 		t.Carbon = nil
 		return nil
@@ -39,8 +39,6 @@ func (t *TimestampType[T]) Scan(src any) (err error) {
 		c = Parse(v)
 	case StdTime:
 		c = CreateFromStdTime(v)
-	case *StdTime:
-		c = CreateFromStdTime(*v)
 	default:
 		return ErrFailedScan(src)
 	}
@@ -89,6 +87,7 @@ func (t *TimestampType[T]) UnmarshalJSON(src []byte) error {
 		return ErrInvalidTimestamp(string(src))
 	}
 	if v == "" || v == "null" {
+		t.Carbon = nil
 		return nil
 	}
 	ts, err := strconv.ParseInt(v, 10, 64)

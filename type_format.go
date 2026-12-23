@@ -19,7 +19,7 @@ func NewFormatType[T FormatTyper](c *Carbon) *FormatType[T] {
 // Scan implements "driver.Scanner" interface for FormatType generic struct.
 func (t *FormatType[T]) Scan(src any) error {
 	var c *Carbon
-	switch v := src.(type) {
+	switch v := scanSource(src).(type) {
 	case nil:
 		t.Carbon = nil
 		return nil
@@ -29,8 +29,6 @@ func (t *FormatType[T]) Scan(src any) error {
 		c = Parse(v)
 	case StdTime:
 		c = CreateFromStdTime(v)
-	case *StdTime:
-		c = CreateFromStdTime(*v)
 	default:
 		return ErrFailedScan(v)
 	}
@@ -67,6 +65,7 @@ func (t *FormatType[T]) UnmarshalJSON(src []byte) error {
 		return err
 	}
 	if v == "" || v == "null" {
+		t.Carbon = nil
 		return nil
 	}
 	*t = *NewFormatType[T](ParseByFormat(v, t.getFormat()))

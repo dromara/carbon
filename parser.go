@@ -12,18 +12,19 @@ func Parse(value string, timezone ...string) *Carbon {
 	if value == "" {
 		return &Carbon{isEmpty: true}
 	}
-	loc, err := parseTimezone(timezone...)
-	if err != nil {
-		return &Carbon{Error: err}
-	}
 
 	switch value {
 	case "now":
-		return Now().SetLocation(loc)
+		return Now(timezone...)
 	case "yesterday":
-		return Yesterday().SetLocation(loc)
+		return Yesterday(timezone...)
 	case "tomorrow":
-		return Tomorrow().SetLocation(loc)
+		return Tomorrow(timezone...)
+	}
+
+	loc, err := parseTimezone(timezone...)
+	if err != nil {
+		return &Carbon{Error: err}
 	}
 
 	c := NewCarbon().SetLocation(loc)
