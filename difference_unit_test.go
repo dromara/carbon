@@ -1106,6 +1106,21 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicPlurals() {
 	s.Equal("22 sekundy temu", reference.Copy().SubSeconds(22).SetLocale("pl").DiffForHumans())
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_ArabicPlurals() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("1 سنة مضت", reference.Copy().SubYears(1).SetLocale("ar").DiffForHumans())
+	s.Equal("2 سنتين مضت", reference.Copy().SubYears(2).SetLocale("ar").DiffForHumans())
+	s.Equal("3 سنوات مضت", reference.Copy().SubYears(3).SetLocale("ar").DiffForHumans())
+	s.Equal("11 سنة مضت", reference.Copy().SubYears(11).SetLocale("ar").DiffForHumans())
+	s.Equal("من 11 ساعة", reference.Copy().AddHours(11).SetLocale("ar").DiffForHumans())
+	s.Equal("21 دقيقة مضت", reference.Copy().SubMinutes(21).SetLocale("ar").DiffForHumans())
+	s.Equal("من 5 أيام", reference.Copy().AddDays(5).SetLocale("ar").DiffForHumans())
+	s.Equal("من 6 أيام", reference.Copy().AddDays(6).SetLocale("ar").DiffForHumans())
+	s.Equal("45 ثانية مضت", reference.Copy().SubSeconds(45).SetLocale("ar").DiffForHumans())
+}
+
 func (s *DifferenceSuite) TestCarbon_getDiffInMonths() {
 	s.Run("nil carbon", func() {
 		var c *Carbon
