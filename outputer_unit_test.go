@@ -1,6 +1,7 @@
 package carbon
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -1965,5 +1966,44 @@ func (s *OutputerSuite) TestFormat2Layout() {
 		s.Equal(c.Layout(ShortTimeMilliLayout, PRC), c.Format(ShortTimeMilliFormat, PRC))
 		s.Equal(c.Layout(ShortTimeMicroLayout, PRC), c.Format(ShortTimeMicroFormat, PRC))
 		s.Equal(c.Layout(ShortTimeNanoLayout, PRC), c.Format(ShortTimeNanoFormat, PRC))
+	})
+}
+
+func (s *OutputerSuite) TestCarbon_OutputInTimezone() {
+	s.Run("keeps the timezone of carbon", func() {
+		c := Parse("2020-08-05 13:14:15", UTC)
+		value := reflect.ValueOf(c)
+		for i := 0; i < value.NumMethod(); i++ {
+			output, ok := value.Method(i).Interface().(func(...string) string)
+			if !ok {
+				continue
+			}
+			s.NotEmpty(output(Japan), value.Type().Method(i).Name)
+			s.Equal(UTC, c.Timezone(), value.Type().Method(i).Name)
+			c.SetTimezone(UTC)
+		}
+
+		s.Equal("2020-08-05 22:14:15", c.Layout(DateTimeLayout, Japan))
+		s.Equal("2020-08-05 13:14:15", c.Layout(DateTimeLayout))
+		s.Equal("2020-08-05 22:14:15", c.Format(DateTimeFormat, Japan))
+		s.Equal("2020-08-05 13:14:15", c.Format(DateTimeFormat))
+	})
+
+	s.Run("invalid timezone", func() {
+		c := Parse("2020-08-05 13:14:15", UTC)
+		s.Empty(c.ToDateTimeString("xxx"))
+		s.NoError(c.Error)
+		s.Equal("2020-08-05 13:14:15", c.ToDateTimeString())
+	})
+
+	s.Run("error carbon", func() {
+		c := Parse("xxx")
+		s.Empty(c.ToDateTimeString(PRC))
+		s.Error(c.Error)
+	})
+
+	s.Run("nil carbon", func() {
+		var c *Carbon
+		s.Empty(c.ToDateTimeString(PRC))
 	})
 }
