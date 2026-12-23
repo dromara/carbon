@@ -1045,6 +1045,37 @@ func (s *DifferenceSuite) TestCarbon_DiffInString_Dutch() {
 	s.Equal("2 maanden", reference.Copy().SubMonths(2).SetLocale("nl").DiffInString())
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_German() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("vor 3 Jahren", reference.Copy().SubYears(3).SetLocale("de").DiffForHumans())
+	s.Equal("vor 2 Monaten", reference.Copy().SubMonths(2).SetLocale("de").DiffForHumans())
+	s.Equal("vor 3 Tagen", reference.Copy().SubDays(3).SetLocale("de").DiffForHumans())
+	s.Equal("vor 1 Tag", reference.Copy().SubDays(1).SetLocale("de").DiffForHumans())
+	s.Equal("vor 2 Wochen", reference.Copy().SubWeeks(2).SetLocale("de").DiffForHumans())
+	s.Equal("vor 2 Stunden", reference.Copy().SubHours(2).SetLocale("de").DiffForHumans())
+
+	s.Equal("in 3 Tagen", reference.Copy().AddDays(3).SetLocale("de").DiffForHumans())
+	s.Equal("in 5 Jahren", reference.Copy().AddYears(5).SetLocale("de").DiffForHumans())
+	s.Equal("in 2 Monaten", reference.Copy().AddMonths(2).SetLocale("de").DiffForHumans())
+	s.Equal("in 1 Monat", reference.Copy().AddMonths(1).SetLocale("de").DiffForHumans())
+	s.Equal("in 5 Minuten", reference.Copy().AddMinutes(5).SetLocale("de").DiffForHumans())
+
+	s.Equal("3 Tage danach", reference.Copy().AddDays(3).SetLocale("de").DiffForHumans(reference))
+	s.Equal("3 Tage davor", reference.Copy().SubDays(3).SetLocale("de").DiffForHumans(reference))
+	s.Equal("2 Jahre danach", reference.Copy().AddYears(2).SetLocale("de").DiffForHumans(reference))
+}
+
+func (s *DifferenceSuite) TestCarbon_DiffInString_German() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 Jahre", reference.Copy().SubYears(3).SetLocale("de").DiffInString())
+	s.Equal("3 Tage", reference.Copy().SubDays(3).SetLocale("de").DiffAbsInString())
+	s.Equal("2 Monate", reference.Copy().SubMonths(2).SetLocale("de").DiffInString())
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicPlurals() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
