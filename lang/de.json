@@ -14,9 +14,15 @@
   "hour": "1 Stunde|%d Stunden",
   "minute": "1 Minute|%d Minuten",
   "second": "1 Sekunde|%d Sekunden",
+  "year_ago": "1 Jahr|%d Jahren",
+  "month_ago": "1 Monat|%d Monaten",
+  "day_ago": "1 Tag|%d Tagen",
+  "year_from_now": "1 Jahr|%d Jahren",
+  "month_from_now": "1 Monat|%d Monaten",
+  "day_from_now": "1 Tag|%d Tagen",
   "now": "gerade eben",
   "ago": "vor %s",
-  "from_now": "%s ab jetzt",
+  "from_now": "in %s",
   "before": "%s davor",
   "after": "%s danach"
 }
