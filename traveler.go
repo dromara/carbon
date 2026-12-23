@@ -181,8 +181,9 @@ func (c *Carbon) AddYearsNoOverflow(years int) *Carbon {
 	result := c.Copy()
 	nanosecond := result.Nanosecond()
 	year, month, day, hour, minute, second := result.DateTime()
-	// get the last day of this month after some years
-	lastYear, lastMonth, lastDay := time.Date(year+years, time.Month(month+1), 0, hour, minute, second, nanosecond, c.loc).Date()
+	// get the last day of this month after some years, on the calendar and not
+	// the clock, as the clock time may not exist on that day
+	lastYear, lastMonth, lastDay := time.Date(year+years, time.Month(month+1), 0, MinHour, MinMinute, MinSecond, MinNanosecond, time.UTC).Date()
 	if day > lastDay {
 		day = lastDay
 	}
@@ -281,8 +282,9 @@ func (c *Carbon) AddMonthsNoOverflow(months int) *Carbon {
 	result := c.Copy()
 	nanosecond := result.Nanosecond()
 	year, month, day, hour, minute, second := result.DateTime()
-	// get the last day of this month after some months
-	lastYear, lastMonth, lastDay := time.Date(year, time.Month(month+months+1), 0, hour, minute, second, nanosecond, c.loc).Date()
+	// get the last day of this month after some months, on the calendar and not
+	// the clock, as the clock time may not exist on that day
+	lastYear, lastMonth, lastDay := time.Date(year, time.Month(month+months+1), 0, MinHour, MinMinute, MinSecond, MinNanosecond, time.UTC).Date()
 	if day > lastDay {
 		day = lastDay
 	}
