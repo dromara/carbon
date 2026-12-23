@@ -247,10 +247,7 @@ func (c *Carbon) IsPast() bool {
 
 // IsYesterday reports whether it is yesterday.
 func (c *Carbon) IsYesterday() bool {
-	if c.IsInvalid() {
-		return false
-	}
-	return c.ToDateString() == Yesterday().SetLocation(c.loc).ToDateString()
+	return c.isRelativeDay(-1)
 }
 
 // IsToday reports whether it is today.
@@ -263,10 +260,7 @@ func (c *Carbon) IsToday() bool {
 
 // IsTomorrow reports whether it is tomorrow.
 func (c *Carbon) IsTomorrow() bool {
-	if c.IsInvalid() {
-		return false
-	}
-	return c.ToDateString() == Tomorrow().SetLocation(c.loc).ToDateString()
+	return c.isRelativeDay(1)
 }
 
 // IsSameCentury reports whether it is same century.
@@ -532,6 +526,20 @@ func (c *Carbon) BetweenIncludedBoth(start *Carbon, end *Carbon) bool {
 		return true
 	}
 	return false
+}
+
+// isRelativeDay compares c with today's date plus days in c's location.
+func (c *Carbon) isRelativeDay(days int) bool {
+	if c.IsInvalid() {
+		return false
+	}
+	now := Now().SetLocation(c.loc)
+	if now.IsInvalid() {
+		return false
+	}
+	// Shift the local date in UTC so a skipped hour cannot change the target day.
+	target := wallClock(now.StdTime()).AddDate(0, 0, days)
+	return c.ToDateString() == target.Format(DateLayout)
 }
 
 // isMonth reports whether the current month matches the given month.
