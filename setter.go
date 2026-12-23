@@ -359,7 +359,7 @@ func (c *Carbon) SetMinute(minute int) *Carbon {
 		return c
 	}
 	year, month, day, hour, _, second := c.DateTime()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc))
 	return c
 }
 
@@ -369,7 +369,7 @@ func (c *Carbon) SetSecond(second int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, _ := c.DateTime()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc))
 	return c
 }
 
@@ -379,7 +379,7 @@ func (c *Carbon) SetMillisecond(millisecond int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, second := c.DateTime()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc)
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc))
 	return c
 }
 
@@ -389,7 +389,7 @@ func (c *Carbon) SetMicrosecond(microsecond int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, second := c.DateTime()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc)
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc))
 	return c
 }
 
@@ -399,6 +399,24 @@ func (c *Carbon) SetNanosecond(nanosecond int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, second := c.DateTime()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc)
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc))
 	return c
+}
+
+// keepOccurrence returns t in the receiver's occurrence of a repeated hour.
+// Where clocks go back, a local time happens twice and time.Date picks the
+// first occurrence, so setting the minute, second or a fraction of a second
+// of a time in the second occurrence would move it back by the size of the
+// change. If t at the receiver's UTC offset shows the same local time, use it.
+func (c *Carbon) keepOccurrence(t time.Time) time.Time {
+	_, offset := c.StdTime().Zone()
+	_, tOffset := t.Zone()
+	if tOffset == offset {
+		return t
+	}
+	alternative := t.Add(time.Duration(tOffset-offset) * time.Second)
+	if _, alternativeOffset := alternative.Zone(); alternativeOffset == offset {
+		return alternative
+	}
+	return t
 }
