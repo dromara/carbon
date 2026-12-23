@@ -422,17 +422,35 @@ func (s *LanguageSuite) TestLanguage_translate() {
 func (s *LanguageSuite) TestLanguage_relativeKey() {
 	s.Run("nil language", func() {
 		var lang *Language
-		s.Equal("week", lang.relativeKey("week"))
+		s.Equal("week", lang.relativeKey("week", "ago"))
 	})
 
 	s.Run("without relative resource", func() {
-		s.Equal("week", NewLanguage().SetLocale("en").relativeKey("week"))
+		s.Equal("week", NewLanguage().SetLocale("en").relativeKey("week", "ago"))
 	})
 
 	s.Run("with relative resource", func() {
 		lang := NewLanguage().SetLocale("ru")
-		s.Equal("week_relative", lang.relativeKey("week"))
-		s.Equal("day", lang.relativeKey("day"))
+		s.Equal("week_relative", lang.relativeKey("week", "ago"))
+		s.Equal("week_relative", lang.relativeKey("week", "after"))
+		s.Equal("day", lang.relativeKey("day", "ago"))
+	})
+
+	s.Run("with phrase resource", func() {
+		lang := NewLanguage().SetLocale("de")
+		s.Equal("day_ago", lang.relativeKey("day", "ago"))
+		s.Equal("day_from_now", lang.relativeKey("day", "from_now"))
+		s.Equal("day", lang.relativeKey("day", "before"))
+		s.Equal("week", lang.relativeKey("week", "ago"))
+	})
+
+	s.Run("phrase resource before relative resource", func() {
+		lang := NewLanguage().SetResources(map[string]string{
+			"day_ago":      "1 day|%d days",
+			"day_relative": "1 day|%d days",
+		})
+		s.Equal("day_ago", lang.relativeKey("day", "ago"))
+		s.Equal("day_relative", lang.relativeKey("day", "after"))
 	})
 }
 

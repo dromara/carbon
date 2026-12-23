@@ -171,15 +171,20 @@ func (lang *Language) SetResources(resources map[string]string) *Language {
 	return lang
 }
 
-// returns the resource key of a unit inside "ago", "from_now", "before" and "after".
-// Languages whose nouns take another case there, such as Russian "1 неделю назад",
-// can add "<unit>_relative"; the others fall back to "<unit>".
-func (lang *Language) relativeKey(unit string) string {
+// returns the resource key of a unit inside the "ago", "from_now", "before" or "after" phrase.
+// Languages whose nouns take another case in only some of the phrases, such as German
+// "vor 3 Tagen" next to "3 Tage davor", can add "<unit>_<phrase>"; those whose nouns take
+// another case in all of them, such as Russian "1 неделю назад", can add "<unit>_relative";
+// the others fall back to "<unit>".
+func (lang *Language) relativeKey(unit, phrase string) string {
 	if lang == nil {
 		return unit
 	}
 	lang.rw.RLock()
 	defer lang.rw.RUnlock()
+	if _, exists := lang.resources[unit+"_"+phrase]; exists {
+		return unit + "_" + phrase
+	}
 	if _, exists := lang.resources[unit+"_relative"]; exists {
 		return unit + "_relative"
 	}
