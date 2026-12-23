@@ -169,6 +169,10 @@ func (c *Carbon) AddYears(years int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	// Rebuilding a repeated wall time can select the other UTC offset.
+	if years == 0 {
+		return result
+	}
 	result.time = c.StdTime().AddDate(years, 0, 0)
 	return result
 }
@@ -179,6 +183,9 @@ func (c *Carbon) AddYearsNoOverflow(years int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if years == 0 {
+		return result
+	}
 	nanosecond := result.Nanosecond()
 	year, month, day, hour, minute, second := result.DateTime()
 	// get the last day of this month after some years, on the calendar and not
@@ -270,6 +277,9 @@ func (c *Carbon) AddMonths(months int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if months == 0 {
+		return result
+	}
 	result.time = c.StdTime().AddDate(0, months, 0)
 	return result
 }
@@ -280,6 +290,9 @@ func (c *Carbon) AddMonthsNoOverflow(months int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if months == 0 {
+		return result
+	}
 	nanosecond := result.Nanosecond()
 	year, month, day, hour, minute, second := result.DateTime()
 	// get the last day of this month after some months, on the calendar and not
@@ -348,6 +361,9 @@ func (c *Carbon) AddDays(days int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if days == 0 {
+		return result
+	}
 	result.time = c.StdTime().AddDate(0, 0, days)
 	return result
 }
@@ -399,9 +415,7 @@ func (c *Carbon) AddWeekdays(weekdays int) *Carbon {
 			weekday, days = (weekday+step+DaysPerWeek)%DaysPerWeek, days+step
 		}
 	}
-	result := c.Copy()
-	result.time = stdTime.AddDate(0, 0, days)
-	return result
+	return c.AddDays(days)
 }
 
 // AddWeekday adds one weekday.
