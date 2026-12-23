@@ -405,12 +405,13 @@ func (c *Carbon) ToKitchenString(timezone ...string) string {
 }
 
 // ToHttpString outputs a string in "Mon, 02 Jan 2006 15:04:05 GMT" layout.
+// The time is converted to GMT first, as the layout always ends in "GMT".
 func (c *Carbon) ToHttpString(timezone ...string) string {
 	c = c.inTimezone(timezone...)
 	if c.IsInvalid() {
 		return ""
 	}
-	return c.StdTime().Format(HttpLayout)
+	return c.StdTime().UTC().Format(HttpLayout)
 }
 
 // ToIso8601String outputs a string in "2006-01-02T15:04:05-07:00" layout.
