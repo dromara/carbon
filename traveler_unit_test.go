@@ -1,6 +1,7 @@
 package carbon
 
 import (
+	"math"
 	"strconv"
 	"testing"
 	"time"
@@ -10,6 +11,34 @@ import (
 
 type TravelerSuite struct {
 	suite.Suite
+}
+
+func TestSubtractMinimumUnitCount(t *testing.T) {
+	c := CreateFromTimestamp(0, UTC)
+	want := c.StdTime().Add(time.Duration(math.MaxInt)).Add(time.Nanosecond)
+	if got := c.SubNanoseconds(math.MinInt).StdTime(); !got.Equal(want) {
+		t.Errorf("SubNanoseconds = %v, want %v", got, want)
+	}
+	if strconv.IntSize == 32 {
+		const count = 1 << 31
+		for _, tc := range []struct {
+			unit time.Duration
+			sub  func(int) *Carbon
+		}{
+			{time.Hour, c.SubHours},
+			{time.Minute, c.SubMinutes},
+			{time.Second, c.SubSeconds},
+			{time.Millisecond, c.SubMilliseconds},
+			{time.Microsecond, c.SubMicroseconds},
+		} {
+			seconds := int64(count) * int64(tc.unit/time.Second)
+			nanos := int64(count) * int64(tc.unit%time.Second)
+			want := time.Unix(seconds, nanos)
+			if got := tc.sub(math.MinInt).StdTime(); !got.Equal(want) {
+				t.Errorf("subtracting %d %v units = %v, want %v", math.MinInt, tc.unit, got, want)
+			}
+		}
+	}
 }
 
 func TestTravelerSuite(t *testing.T) {
