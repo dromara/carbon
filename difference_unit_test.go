@@ -990,6 +990,17 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Russian() {
 	s.Equal("на 5 лет позже", reference.Copy().AddYears(5).SetLocale("ru").DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Malay() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 hari lalu", reference.Copy().SubDays(3).SetLocale("ms-MY").DiffForHumans())
+	s.Equal("dalam 3 hari", reference.Copy().AddDays(3).SetLocale("ms-MY").DiffForHumans())
+	s.Equal("dalam 1 jam", reference.Copy().AddHours(1).SetLocale("ms-MY").DiffForHumans())
+	s.Equal("selepas 3 hari", reference.Copy().AddDays(3).SetLocale("ms-MY").DiffForHumans(reference))
+	s.Equal("sebelum 3 hari", reference.Copy().SubDays(3).SetLocale("ms-MY").DiffForHumans(reference))
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffInString_Russian() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)

@@ -16,7 +16,7 @@
   "second": "1 saat|%d saat",
   "now": "baru tadi",
   "ago": "%s lalu",
-  "from_now": "%s dari sekarang",
+  "from_now": "dalam %s",
   "before": "sebelum %s",
   "after": "selepas %s"
 }
