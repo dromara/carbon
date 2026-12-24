@@ -214,6 +214,15 @@ func pluralCategory(locale string, n int64) string {
 			return "many"
 		}
 		return "other"
+	case "ro":
+		// "few" for 0 and counts ending in 01-19, "other" for the rest, which take "de"
+		if n == 1 {
+			return "one"
+		}
+		if r := n % 100; n == 0 || r >= 1 && r <= 19 {
+			return "few"
+		}
+		return "other"
 	default:
 		return ""
 	}
