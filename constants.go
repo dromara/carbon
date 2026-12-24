@@ -5,7 +5,7 @@ import (
 )
 
 // Version current version
-const Version = "2.6.15"
+const Version = "2.7.3"
 
 // timezone constants
 const (
