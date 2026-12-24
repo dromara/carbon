@@ -10,6 +10,54 @@ head:
 
 # 업데이트 로그
 
+## [v2.7.3](https://github.com/dromara/carbon/compare/v2.7.2...v2.7.3) (2026-12-24)
+
+### 🚀 성능 최적화
+
+- **페르시아력 및 히브리력 날짜 형식화 최적화**: 출력은 유지하면서 `Persian.String()` 및 `Hebrew.String()`의 메모리 할당을 줄임 (PR [#414](https://github.com/dromara/carbon/pull/414)).
+
+### ✨ 새로운 기능
+
+- **스와힐리어 번역 추가**: `sw` 로캘 지원 추가 (PR [#418](https://github.com/dromara/carbon/pull/418)).
+- **페르시아력 날짜 수 조회 메서드 추가**: 월 일수, 연 일수 및 연중 일자를 조회하는 메서드 제공 (PR [#446](https://github.com/dromara/carbon/pull/446)).
+
+### 🐛 버그 수정
+
+- **불가리아어 상대 시간 표현 수정**: “이전”과 “지금부터”의 어순 수정 (PR [#413](https://github.com/dromara/carbon/pull/413)).
+- **JSON 문자열 이스케이프 수정**: Carbon JSON 형식에서 따옴표, 백슬래시, 제어 문자 및 이스케이프된 숫자를 포함한 문자열을 올바르게 마샬링하고 언마샬링 (PR [#417](https://github.com/dromara/carbon/pull/417)).
+- **반복되는 시간대에서 달력 차이가 0으로 유지되도록 수정**: 반복되는 현지 시각이 0이 아닌 달력 차이를 만드는 문제 방지 (PR [#419](https://github.com/dromara/carbon/pull/419)).
+- **시계 변경 시 시간 및 날짜 경계 수정**: 시간대 전환으로 건너뛴 경계를 올바르게 처리 (PR [#421](https://github.com/dromara/carbon/pull/421)).
+- **시간대를 넘어도 음력 날짜 유지**: 음력 날짜를 같은 현지 달력 날짜의 자정으로 변환 (PR [#422](https://github.com/dromara/carbon/pull/422)).
+- **이탈리아어 번역 수정**: 요일 이름의 악센트와 “지금부터” 표현 수정 (PR [#424](https://github.com/dromara/carbon/pull/424)).
+- **러시아어, 우크라이나어 및 폴란드어의 복수형 범주 적용**: 더 다양한 숫자에 맞는 현지화 형식 선택 (PR [#425](https://github.com/dromara/carbon/pull/425)).
+- **자정 시계 변경 전후의 `IsSameWeek` 수정**: 달력 날짜를 기준으로 주의 시작일 계산 (PR [#426](https://github.com/dromara/carbon/pull/426)).
+- **아랍어 복수형 범주 적용**: 상대 시간 숫자에 맞는 번역 형식 선택 (PR [#427](https://github.com/dromara/carbon/pull/427)).
+- **JSON `null` 디코딩 시 재사용된 날짜 필드 초기화**: 재사용되는 수신자에 이전 값이 남지 않도록 수정 (PR [#429](https://github.com/dromara/carbon/pull/429)).
+- **최소 시간 간격을 뺄 때 오버플로 방지** (PR [#430](https://github.com/dromara/carbon/pull/430)).
+- **고정 시계를 해제한 뒤에도 `Now`가 유효하도록 수정** (PR [#431](https://github.com/dromara/carbon/pull/431)).
+- **네덜란드어 상대 시간 표현 수정**: 복수형 연도와 시간, “지금부터”, “이전”, “이후” 표현 수정 (PR [#433](https://github.com/dromara/carbon/pull/433)).
+- **1582년 이전 페르시아력 변환 날짜를 역산 그레고리력 날짜로 처리** (PR [#434](https://github.com/dromara/carbon/pull/434)).
+- **`Scan`에서 형식이 지정된 nil 시간 포인터 처리** (PR [#435](https://github.com/dromara/carbon/pull/435)).
+- **24시간제에서 `T` 구분자를 사용한 0 채움 없는 날짜 파싱** (PR [#436](https://github.com/dromara/carbon/pull/436)).
+- **독일어 상대 시간 표현에서 여격 사용**: “vor”와 “in” 뒤의 표현 수정 (PR [#437](https://github.com/dromara/carbon/pull/437)).
+- **`AddMonthsNoOverflow`에서 달력 날짜 기준으로 월말 계산** (PR [#439](https://github.com/dromara/carbon/pull/439)).
+- **분 및 더 작은 단위 설정에서 반복되는 시간의 나중 시각 유지** (PR [#440](https://github.com/dromara/carbon/pull/440)).
+- **서머타임 전환 시 `IsYesterday` 및 `IsTomorrow` 처리 수정** (PR [#441](https://github.com/dromara/carbon/pull/441)).
+- **상대 날짜 파싱 시 설정된 시간대 적용** (PR [#442](https://github.com/dromara/carbon/pull/442)).
+- **`SetTestNow`에 전달된 값을 스냅샷으로 저장**: 이후 입력값을 변경해도 고정 시계에 영향을 주지 않음 (PR [#443](https://github.com/dromara/carbon/pull/443)).
+- **페르시아력 변환에서 지원하는 연도 범위 유지** (PR [#444](https://github.com/dromara/carbon/pull/444)).
+- **출력 메서드에 시간대를 전달해도 Carbon이 변경되지 않도록 수정** (PR [#445](https://github.com/dromara/carbon/pull/445)).
+- **ISO 8601 Zulu 출력을 UTC로 변환** (PR [#448](https://github.com/dromara/carbon/pull/448)).
+- **HTTP 날짜 출력을 GMT로 변환** (PR [#447](https://github.com/dromara/carbon/pull/447)).
+- **UCT, 하노이, 벵갈루루 및 뭄바이 시간대 상수 수정** (PR [#449](https://github.com/dromara/carbon/pull/449)).
+- **달력 단위 이동량이 0일 때 순간을 유지**: 반복되는 시간대 포함 (PR [#450](https://github.com/dromara/carbon/pull/450)).
+- **헝가리어 “이전”, “전”, “이후” 표현에서 단위 굴절 적용** (PR [#451](https://github.com/dromara/carbon/pull/451)).
+- **최대 `time.Duration` 범위를 초과하는 시계 단위 이동 지원** (PR [#453](https://github.com/dromara/carbon/pull/453)).
+
+### 🔧 의존성 업그레이드
+
+- `github/codeql-action`을 `v4.39.4`에서 `v4.39.7`로 업그레이드 (PR [#415](https://github.com/dromara/carbon/pull/415), [#428](https://github.com/dromara/carbon/pull/428), [#438](https://github.com/dromara/carbon/pull/438)).
+
 ## [v2.7.2](https://github.com/dromara/carbon/compare/v2.7.1...v2.7.2) (2026-11-26)
 
 ### 🚀 성능 최적화

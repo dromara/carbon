@@ -10,6 +10,54 @@ head:
 
 # 変更履歴
 
+## [v2.7.3](https://github.com/dromara/carbon/compare/v2.7.2...v2.7.3) (2026-12-24)
+
+### 🚀 パフォーマンス
+
+- **ペルシャ暦とヘブライ暦の日付フォーマットを最適化**：出力を変えずに `Persian.String()` と `Hebrew.String()` のメモリアロケーションを削減（PR [#414](https://github.com/dromara/carbon/pull/414)）。
+
+### ✨ 新機能
+
+- **スワヒリ語翻訳を追加**：`sw` ロケールを追加（PR [#418](https://github.com/dromara/carbon/pull/418)）。
+- **ペルシャ暦の日数取得メソッドを追加**：月の日数、年の日数、年通算日を取得するメソッドを追加（PR [#446](https://github.com/dromara/carbon/pull/446)）。
+
+### 🐛 修正
+
+- **ブルガリア語の相対時間表現を修正**：「過去」と「今から」の語順を修正（PR [#413](https://github.com/dromara/carbon/pull/413)）。
+- **JSON 文字列のエスケープを修正**：Carbon の JSON 型で、引用符、バックスラッシュ、制御文字、エスケープされた数字を含む文字列を正しくマーシャル・アンマーシャルできるように修正（PR [#417](https://github.com/dromara/carbon/pull/417)）。
+- **同じ時刻が繰り返される時間帯でカレンダー差分がゼロになるよう修正**：繰り返されたローカル時刻によってカレンダー差分がゼロ以外になる問題を防止（PR [#419](https://github.com/dromara/carbon/pull/419)）。
+- **時刻変更時の時刻・日付境界を修正**：タイムゾーン遷移でスキップされる境界を正しく処理（PR [#421](https://github.com/dromara/carbon/pull/421)）。
+- **タイムゾーンをまたぐ農暦日付を維持**：農暦日付を同じローカル暦日の午前0時に変換（PR [#422](https://github.com/dromara/carbon/pull/422)）。
+- **イタリア語訳を修正**：曜日名のアクセントと「今から」の表現を修正（PR [#424](https://github.com/dromara/carbon/pull/424)）。
+- **ロシア語、ウクライナ語、ポーランド語で複数形カテゴリを使用**：より幅広い数値に適したローカライズ形式を選択（PR [#425](https://github.com/dromara/carbon/pull/425)）。
+- **深夜の時刻変更前後で `IsSameWeek` を修正**：暦日から週の開始日を判定（PR [#426](https://github.com/dromara/carbon/pull/426)）。
+- **アラビア語の複数形カテゴリを使用**：相対時間の数値に適した翻訳形式を選択（PR [#427](https://github.com/dromara/carbon/pull/427)）。
+- **JSON の `null` デコード時に再利用された日付フィールドをクリア**：再利用された受信値に古い値が残らないよう修正（PR [#429](https://github.com/dromara/carbon/pull/429)）。
+- **最小時間間隔を減算する際のオーバーフローを防止**（PR [#430](https://github.com/dromara/carbon/pull/430)）。
+- **凍結クロックを解除した後も `Now` が有効になるよう修正**（PR [#431](https://github.com/dromara/carbon/pull/431)）。
+- **オランダ語の相対時間表現を修正**：複数形の年と時間、「今から」「前」「後」の表現を修正（PR [#433](https://github.com/dromara/carbon/pull/433)）。
+- **1582 年以前のペルシャ暦変換日付を先発グレゴリオ暦として扱うよう修正**（PR [#434](https://github.com/dromara/carbon/pull/434)）。
+- **`Scan` で型付き nil の時間ポインターを処理**（PR [#435](https://github.com/dromara/carbon/pull/435)）。
+- **24 時間制で `T` 区切りを使ったゼロ埋めなし日付を解析**（PR [#436](https://github.com/dromara/carbon/pull/436)）。
+- **ドイツ語の相対時間表現で与格を使用**：「vor」と「in」に続く表現を修正（PR [#437](https://github.com/dromara/carbon/pull/437)）。
+- **`AddMonthsNoOverflow` の月末を暦日から判定**（PR [#439](https://github.com/dromara/carbon/pull/439)）。
+- **分以下の setter で繰り返される時刻の後半を維持**（PR [#440](https://github.com/dromara/carbon/pull/440)）。
+- **夏時間の切り替え時に `IsYesterday` と `IsTomorrow` を正しく判定**（PR [#441](https://github.com/dromara/carbon/pull/441)）。
+- **相対日付の解析で設定済みタイムゾーンを適用**（PR [#442](https://github.com/dromara/carbon/pull/442)）。
+- **`SetTestNow` に渡された値をスナップショット**：後から入力値を変更しても凍結クロックに影響しないよう修正（PR [#443](https://github.com/dromara/carbon/pull/443)）。
+- **ペルシャ暦変換でサポートする年の範囲を維持**（PR [#444](https://github.com/dromara/carbon/pull/444)）。
+- **出力メソッドにタイムゾーンを渡しても Carbon を変更しないよう修正**（PR [#445](https://github.com/dromara/carbon/pull/445)）。
+- **ISO 8601 Zulu 出力を UTC に変換**（PR [#448](https://github.com/dromara/carbon/pull/448)）。
+- **HTTP 日付出力を GMT に変換**（PR [#447](https://github.com/dromara/carbon/pull/447)）。
+- **UCT、ハノイ、バンガロール、ムンバイのタイムゾーン定数を修正**（PR [#449](https://github.com/dromara/carbon/pull/449)）。
+- **カレンダー単位の移動量がゼロの場合に瞬間を維持**：繰り返される時間帯も対象（PR [#450](https://github.com/dromara/carbon/pull/450)）。
+- **ハンガリー語の「過去」「前」「後」で単位を格変化**（PR [#451](https://github.com/dromara/carbon/pull/451)）。
+- **最大 `time.Duration` を超える時間単位の移動をサポート**（PR [#453](https://github.com/dromara/carbon/pull/453)）。
+
+### 🔧 依存関係のアップグレード
+
+- `github/codeql-action` を `v4.39.4` から `v4.39.7` にアップグレード（PR [#415](https://github.com/dromara/carbon/pull/415)、[#428](https://github.com/dromara/carbon/pull/428)、[#438](https://github.com/dromara/carbon/pull/438)）。
+
 ## [v2.7.2](https://github.com/dromara/carbon/compare/v2.7.1...v2.7.2) (2026-11-26)
 
 ### 🚀 パフォーマンス

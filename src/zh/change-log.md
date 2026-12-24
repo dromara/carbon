@@ -10,6 +10,54 @@ head:
 
 # 更新日志
 
+## [v2.7.3](https://github.com/dromara/carbon/compare/v2.7.2...v2.7.3) (2026-12-24)
+
+### 🚀 性能优化
+
+- **优化波斯历和希伯来历日期格式化**：减少 `Persian.String()` 和 `Hebrew.String()` 的内存分配，同时保持输出不变（PR [#414](https://github.com/dromara/carbon/pull/414)）。
+
+### ✨ 新功能
+
+- **新增斯瓦希里语翻译**：新增 `sw` 语言支持（PR [#418](https://github.com/dromara/carbon/pull/418)）。
+- **新增波斯历日期计数获取方法**：提供获取月天数、年天数和年内日序的方法（PR [#446](https://github.com/dromara/carbon/pull/446)）。
+
+### 🐛 修复
+
+- **修正保加利亚语相对时间表达**：调整“之前”和“从现在起”的语序（PR [#413](https://github.com/dromara/carbon/pull/413)）。
+- **修复 JSON 字符串转义**：Carbon 的 JSON 类型现在可以正确处理包含引号、反斜杠、控制字符和转义数字的字符串（PR [#417](https://github.com/dromara/carbon/pull/417)）。
+- **修复重复小时期间的日历差值**：避免重复的本地时间产生非零日历差值（PR [#419](https://github.com/dromara/carbon/pull/419)）。
+- **修复时钟调整导致的小时和日期边界错误**：正确处理因时区切换而跳过的边界时间（PR [#421](https://github.com/dromara/carbon/pull/421)）。
+- **修复跨时区农历日期转换**：将农历日期转换为对应本地日历日期的午夜（PR [#422](https://github.com/dromara/carbon/pull/422)）。
+- **修正意大利语翻译**：更正星期名称的重音符号和“从现在起”的表达（PR [#424](https://github.com/dromara/carbon/pull/424)）。
+- **按复数类别选择俄语、乌克兰语和波兰语表达**：为更多数字选择正确的本地化形式（PR [#425](https://github.com/dromara/carbon/pull/425)）。
+- **修复午夜时钟调整期间的 `IsSameWeek` 判断**：根据日历日期计算一周的起始时间（PR [#426](https://github.com/dromara/carbon/pull/426)）。
+- **按复数类别选择阿拉伯语表达**：为相对时间数字选择正确的翻译形式（PR [#427](https://github.com/dromara/carbon/pull/427)）。
+- **修复解码 JSON `null` 时未清除复用日期字段的问题**：避免接收对象残留旧值（PR [#429](https://github.com/dromara/carbon/pull/429)）。
+- **修复减去最小时间间隔时的溢出问题**（PR [#430](https://github.com/dromara/carbon/pull/430)）。
+- **修复清除冻结时钟后 `Now` 无效的问题**（PR [#431](https://github.com/dromara/carbon/pull/431)）。
+- **修正荷兰语相对时间表达**：更正复数年份和小时、“从现在起”、“之前”及“之后”的用法（PR [#433](https://github.com/dromara/carbon/pull/433)）。
+- **修复 1582 年 10 月 15 日之前的波斯历转换**：将输入日期按前推格里高利历读取（PR [#434](https://github.com/dromara/carbon/pull/434)）。
+- **修复 `Scan` 对类型化 nil 时间指针的处理**（PR [#435](https://github.com/dromara/carbon/pull/435)）。
+- **修复 24 小时制下带 `T` 分隔符的非补零日期解析**（PR [#436](https://github.com/dromara/carbon/pull/436)）。
+- **修正德语相对时间表达中的格变化**：在 “vor” 和 “in” 后使用符合语境的第三格（PR [#437](https://github.com/dromara/carbon/pull/437)）。
+- **修复 `AddMonthsNoOverflow` 的月末计算**：根据日历日期确定月末（PR [#439](https://github.com/dromara/carbon/pull/439)）。
+- **修复重复小时期间的分钟及更小单位设置**：保留较晚出现的那个小时（PR [#440](https://github.com/dromara/carbon/pull/440)）。
+- **修复夏令时切换期间的 `IsYesterday` 和 `IsTomorrow` 判断**（PR [#441](https://github.com/dromara/carbon/pull/441)）。
+- **修复相对日期解析未遵循已配置时区的问题**（PR [#442](https://github.com/dromara/carbon/pull/442)）。
+- **修复 `SetTestNow` 未保存传入值快照的问题**：之后修改输入值不会影响冻结时钟（PR [#443](https://github.com/dromara/carbon/pull/443)）。
+- **修复波斯历转换年份范围问题**（PR [#444](https://github.com/dromara/carbon/pull/444)）。
+- **修复输出方法接收时区参数时修改原 Carbon 对象的问题**（PR [#445](https://github.com/dromara/carbon/pull/445)）。
+- **修复 ISO 8601 Zulu 输出未转换为 UTC 的问题**（PR [#448](https://github.com/dromara/carbon/pull/448)）。
+- **修复 HTTP 日期输出未转换为 GMT 的问题**（PR [#447](https://github.com/dromara/carbon/pull/447)）。
+- **修正 UCT、河内、班加罗尔和孟买的时区常量**（PR [#449](https://github.com/dromara/carbon/pull/449)）。
+- **修复日历单位偏移为零时瞬间发生变化的问题**：包括重复小时场景（PR [#450](https://github.com/dromara/carbon/pull/450)）。
+- **修正匈牙利语“之前”“前”和“之后”的单位变格**（PR [#451](https://github.com/dromara/carbon/pull/451)）。
+- **支持超过 `time.Duration` 最大范围的时、分、秒等单位偏移**（PR [#453](https://github.com/dromara/carbon/pull/453)）。
+
+### 🔧 依赖升级
+
+- 将 `github/codeql-action` 从 `v4.39.4` 升级至 `v4.39.7`（PR [#415](https://github.com/dromara/carbon/pull/415)、[#428](https://github.com/dromara/carbon/pull/428) 和 [#438](https://github.com/dromara/carbon/pull/438)）。
+
 ## [v2.7.2](https://github.com/dromara/carbon/compare/v2.7.1...v2.7.2) (2026-11-26)
 
 ### 🚀 性能优化

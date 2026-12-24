@@ -10,6 +10,54 @@ head:
 
 # Change Log
 
+## [v2.7.3](https://github.com/dromara/carbon/compare/v2.7.2...v2.7.3) (2026-12-24)
+
+### 🚀 Performance
+
+- **Optimize Persian and Hebrew date formatting**: reduce allocations in `Persian.String()` and `Hebrew.String()` while keeping the output unchanged (PR [#414](https://github.com/dromara/carbon/pull/414)).
+
+### ✨ Features
+
+- **Add Swahili translation**: add support for the `sw` locale (PR [#418](https://github.com/dromara/carbon/pull/418)).
+- **Add Persian calendar day-count getters**: provide getters for the number of days in a month and year, and the day of the year (PR [#446](https://github.com/dromara/carbon/pull/446)).
+
+### 🐛 Fixes
+
+- **Correct Bulgarian relative-time wording**: fix the word order for “ago” and “from now” (PR [#413](https://github.com/dromara/carbon/pull/413)).
+- **Fix JSON string escaping**: correctly marshal and unmarshal strings containing quotes, backslashes, control characters, and escaped digits across Carbon's JSON types (PR [#417](https://github.com/dromara/carbon/pull/417)).
+- **Keep calendar differences at zero during a repeated hour**: prevent a repeated local time from producing a non-zero calendar difference (PR [#419](https://github.com/dromara/carbon/pull/419)).
+- **Keep hour and date boundaries on the correct side of clock changes**: handle boundaries skipped by timezone transitions (PR [#421](https://github.com/dromara/carbon/pull/421)).
+- **Preserve lunar dates across timezones**: convert lunar dates to midnight on the same local calendar day (PR [#422](https://github.com/dromara/carbon/pull/422)).
+- **Correct Italian translations**: fix weekday accents and the “from now” expression (PR [#424](https://github.com/dromara/carbon/pull/424)).
+- **Use plural categories for Russian, Ukrainian, and Polish**: select the appropriate localized form for a wider range of counts (PR [#425](https://github.com/dromara/carbon/pull/425)).
+- **Fix `IsSameWeek` around midnight clock changes**: determine the week start from the calendar date (PR [#426](https://github.com/dromara/carbon/pull/426)).
+- **Use Arabic plural categories**: select the correct translation form for Arabic relative-time counts (PR [#427](https://github.com/dromara/carbon/pull/427)).
+- **Clear reused date fields when decoding JSON `null`**: prevent stale values from remaining in a reused receiver (PR [#429](https://github.com/dromara/carbon/pull/429)).
+- **Prevent overflow when subtracting the minimum duration** (PR [#430](https://github.com/dromara/carbon/pull/430)).
+- **Keep `Now` valid when clearing the frozen clock** (PR [#431](https://github.com/dromara/carbon/pull/431)).
+- **Correct Dutch relative-time wording** for plural years and hours, “from now”, “before”, and “after” (PR [#433](https://github.com/dromara/carbon/pull/433)).
+- **Read pre-1582 Persian conversion dates as proleptic Gregorian dates** (PR [#434](https://github.com/dromara/carbon/pull/434)).
+- **Handle typed nil time pointers in `Scan`** (PR [#435](https://github.com/dromara/carbon/pull/435)).
+- **Parse unpadded dates with a `T` separator on the 24-hour clock** (PR [#436](https://github.com/dromara/carbon/pull/436)).
+- **Use the dative case in German relative-time phrases** with “vor” and “in” (PR [#437](https://github.com/dromara/carbon/pull/437)).
+- **Find the month end by calendar date in `AddMonthsNoOverflow`** (PR [#439](https://github.com/dromara/carbon/pull/439)).
+- **Preserve the later occurrence of a repeated hour in minute and smaller setters** (PR [#440](https://github.com/dromara/carbon/pull/440)).
+- **Handle daylight-saving transitions in `IsYesterday` and `IsTomorrow`** (PR [#441](https://github.com/dromara/carbon/pull/441)).
+- **Honor the configured timezone when parsing relative days** (PR [#442](https://github.com/dromara/carbon/pull/442)).
+- **Snapshot the value passed to `SetTestNow`** so later changes to the input do not affect the frozen clock (PR [#443](https://github.com/dromara/carbon/pull/443)).
+- **Preserve the supported Persian conversion year range** (PR [#444](https://github.com/dromara/carbon/pull/444)).
+- **Keep Carbon unchanged when output methods receive a timezone** (PR [#445](https://github.com/dromara/carbon/pull/445)).
+- **Convert ISO 8601 Zulu output to UTC** (PR [#448](https://github.com/dromara/carbon/pull/448)).
+- **Convert HTTP date output to GMT** (PR [#447](https://github.com/dromara/carbon/pull/447)).
+- **Correct timezone constants** for UCT, Hanoi, Bangalore, and Mumbai (PR [#449](https://github.com/dromara/carbon/pull/449)).
+- **Preserve the instant when shifting by zero calendar units**, including during repeated hours (PR [#450](https://github.com/dromara/carbon/pull/450)).
+- **Use inflected Hungarian units** for “ago”, “before”, and “after” (PR [#451](https://github.com/dromara/carbon/pull/451)).
+- **Support clock-unit shifts longer than the maximum `time.Duration`** (PR [#453](https://github.com/dromara/carbon/pull/453)).
+
+### 🔧 Dependencies
+
+- Upgrade `github/codeql-action` from `v4.39.4` to `v4.39.7` (PRs [#415](https://github.com/dromara/carbon/pull/415), [#428](https://github.com/dromara/carbon/pull/428), and [#438](https://github.com/dromara/carbon/pull/438)).
+
 ## [v2.7.2](https://github.com/dromara/carbon/compare/v2.7.1...v2.7.2) (2026-11-26)
 
 ### 🚀 Performance
