@@ -5,7 +5,7 @@
   "short_months": "Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agt|Sep|Okt|Nov|Des",
   "weeks": "Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu",
   "short_weeks": "Min|Sen|Sel|Rab|Kam|Jum|Sab",
-  "seasons": "Musim Semi|Musim Panas|Musim Gugur|Musim Salju",
+  "seasons": "Musim Semi|Musim Panas|Musim Gugur|Musim Dingin",
   "constellations": "Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagitarius|Capricorn|Aquarius|Pisces",
   "year": "1 tahun|%d tahun",
   "month": "1 bulan|%d bulan",
@@ -16,7 +16,7 @@
   "second": "1 detik|%d detik",
   "now": "baru saja",
   "ago": "%s yang lalu",
-  "from_now": "%s dari sekarang",
+  "from_now": "dalam %s",
   "before": "%s sebelum",
   "after": "%s sesudah"
 }
