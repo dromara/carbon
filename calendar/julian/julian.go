@@ -26,7 +26,7 @@ type Julian struct {
 func NewJulian(f float64) (j *Julian) {
 	j = new(Julian)
 	// get length of the integer part
-	l := len(strconv.Itoa(int(math.Ceil(f))))
+	l := len(strconv.Itoa(int(f)))
 	switch l {
 	// modified julian day
 	case 5:
