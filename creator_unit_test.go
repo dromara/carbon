@@ -178,6 +178,11 @@ func (s *CreatorSuite) TestCreateFromDateTime() {
 		s.Equal("-0001-11-30 00:00:00 +0805 LMT", CreateFromDateTime(0, 0, 0, 0, 0, 0, PRC).ToString())
 		s.Equal("2020-08-05 13:14:15 +0800 CST", CreateFromDateTime(2020, 8, 5, 13, 14, 15, PRC).ToString())
 	})
+
+	s.Run("clock change at midnight", func() {
+		// clocks jumped from 00:00 to 01:00, so 00:30 does not exist
+		s.Equal("2024-09-08 01:30:00 -0300 -03", CreateFromDateTime(2024, 9, 8, 0, 30, 0, "America/Santiago").ToString())
+	})
 }
 
 func (s *CreatorSuite) TestCreateFromDateTimeMilli() {
@@ -273,6 +278,13 @@ func (s *CreatorSuite) TestCreateFromDate() {
 	s.Run("with timezone", func() {
 		s.Equal("-0001-11-30 00:00:00 +0805 LMT", CreateFromDate(0, 0, 0, PRC).ToString())
 		s.Equal("2020-08-05 00:00:00 +0800 CST", CreateFromDate(2020, 8, 5, PRC).ToString())
+	})
+
+	s.Run("clock change at midnight", func() {
+		// clocks jumped from 00:00 to 01:00, so midnight does not exist
+		s.Equal("2024-09-08 01:00:00 -0300 -03", CreateFromDate(2024, 9, 8, "America/Santiago").ToString())
+		s.Equal("2024-03-10 01:00:00 -0400 CDT", CreateFromDate(2024, 3, 10, "America/Havana").ToString())
+		s.Equal("2024-04-26 01:00:00 +0300 EEST", CreateFromDate(2024, 4, 26, "Africa/Cairo").ToString())
 	})
 }
 

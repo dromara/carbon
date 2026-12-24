@@ -1627,3 +1627,35 @@ func (s *SetterSuite) TestCarbon_SetNanosecond() {
 		s.True(c.Copy().SetNanosecond(0).Eq(c.StartOfSecond()))
 	})
 }
+
+func (s *SetterSuite) TestCarbon_ClockChangeAtMidnight() {
+	// Santiago moved clocks from 00:00 to 01:00 on 2024-09-08, so midnight does
+	// not exist on that day
+	at := func(value string) *Carbon {
+		return Parse(value, "America/Santiago")
+	}
+	for name, c := range map[string]*Carbon{
+		"SetDateTime":      at("2024-09-01").SetDateTime(2024, 9, 8, 0, 0, 0),
+		"SetDateTimeMilli": at("2024-09-01").SetDateTimeMilli(2024, 9, 8, 0, 0, 0, 0),
+		"SetDateTimeMicro": at("2024-09-01").SetDateTimeMicro(2024, 9, 8, 0, 0, 0, 0),
+		"SetDateTimeNano":  at("2024-09-01").SetDateTimeNano(2024, 9, 8, 0, 0, 0, 0),
+		"SetDate":          at("2024-09-01").SetDate(2024, 9, 8),
+		"SetDateMilli":     at("2024-09-01").SetDateMilli(2024, 9, 8, 0),
+		"SetDateMicro":     at("2024-09-01").SetDateMicro(2024, 9, 8, 0),
+		"SetDateNano":      at("2024-09-01").SetDateNano(2024, 9, 8, 0),
+		"SetTime":          at("2024-09-08 12:00:00").SetTime(0, 0, 0),
+		"SetTimeMilli":     at("2024-09-08 12:00:00").SetTimeMilli(0, 0, 0, 0),
+		"SetTimeMicro":     at("2024-09-08 12:00:00").SetTimeMicro(0, 0, 0, 0),
+		"SetTimeNano":      at("2024-09-08 12:00:00").SetTimeNano(0, 0, 0, 0),
+		"SetYear":          at("2023-09-08").SetYear(2024),
+		"SetMonth":         at("2024-08-08").SetMonth(9),
+		"SetDay":           at("2024-09-01").SetDay(8),
+		"SetHour":          at("2024-09-08 12:00:00").SetHour(0),
+		"SetMinute":        at("2024-09-07 23:00:00").SetMinute(60),
+		"SetSecond":        at("2024-09-07 23:59:00").SetSecond(60),
+	} {
+		s.Run(name, func() {
+			s.Equal("2024-09-08 01:00:00 -0300 -03", c.ToString())
+		})
+	}
+}

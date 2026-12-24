@@ -188,6 +188,16 @@ func (s *ParserSuite) TestParse() {
 		s.Equal("0001-01-01 00:00:00 +0000 UTC", Parse("0001-01-01 00:00:00").ToString())
 		s.Equal("", Parse("0001-00-00 00:00:00").ToString())
 	})
+
+	s.Run("clock change at midnight", func() {
+		// clocks jumped from 00:00 to 01:00 on 2024-09-08, so midnight does not exist
+		s.Equal("2024-09-08 01:00:00 -0300 -03", Parse("2024-09-08", "America/Santiago").ToString())
+		s.Equal("2024-09-08 01:30:00 -0300 -03", Parse("2024-09-08 00:30:00", "America/Santiago").ToString())
+		// these are exact times
+		s.Equal("2024-09-07 23:30:00 -0400 -04", Parse("2024-09-07 23:30:00", "America/Santiago").ToString())
+		s.Equal("2024-09-07 23:30:00 -0400 -04", Parse("2024-09-07T23:30:00-04:00", "America/Santiago").ToString())
+		s.Equal("2024-03-09 23:30:00 -0500 CST", Parse("Sun, 10 Mar 2024 00:30:00 CDT", "America/Havana").ToString())
+	})
 }
 
 func (s *ParserSuite) TestParseByLayout() {
@@ -253,6 +263,10 @@ func (s *ParserSuite) TestParseByLayout() {
 		s.Equal("2020-08-05 13:14:15 +0800 CST", ParseByLayout("2020|08|05 13:14:15", "2006|01|02 15:04:05", PRC).ToString())
 		s.Equal("2020-08-05 13:14:15 +0800 CST", ParseByLayout("今天是 2020年08月05日13时14分15秒", "今天是 2006年01月02日15时04分05秒", PRC).ToString())
 	})
+
+	s.Run("clock change at midnight", func() {
+		s.Equal("2024-09-08 01:00:00 -0300 -03", ParseByLayout("2024-09-08", DateLayout, "America/Santiago").ToString())
+	})
 }
 
 func (s *ParserSuite) TestParseByLayouts() {
@@ -296,6 +310,10 @@ func (s *ParserSuite) TestParseByLayouts() {
 		c := ParseByLayouts("2020|8|5 1|2|3", []string{"2006|01|02 15|04|05", "2006|1|2 3|4|5"}, PRC)
 		s.Equal("2020-08-05 01:02:03 +0800 CST", c.ToString())
 		s.Equal("2006|1|2 3|4|5", c.CurrentLayout())
+	})
+
+	s.Run("clock change at midnight", func() {
+		s.Equal("2024-09-08 01:00:00 -0300 -03", ParseByLayouts("2024-09-08", []string{DateLayout}, "America/Santiago").ToString())
 	})
 }
 
@@ -362,6 +380,10 @@ func (s *ParserSuite) TestParseByFormat() {
 		s.Equal("2020-08-05 13:14:15 +0800 CST", ParseByFormat("It is 2020-08-05 13:14:15", "\\I\\t \\i\\s Y-m-d H:i:s", PRC).ToString())
 		s.Equal("2020-08-05 13:14:15 +0800 CST", ParseByFormat("今天是 2020年08月05日13时14分15秒", "今天是 Y年m月d日H时i分s秒", PRC).ToString())
 	})
+
+	s.Run("clock change at midnight", func() {
+		s.Equal("2024-09-08 01:00:00 -0300 -03", ParseByFormat("2024-09-08", DateFormat, "America/Santiago").ToString())
+	})
 }
 
 func (s *ParserSuite) TestParseByFormats() {
@@ -405,5 +427,9 @@ func (s *ParserSuite) TestParseByFormats() {
 		c := ParseByFormats("2020|8|5 01|02|03", []string{"Y|m|d H|i|s", "Y|n|j h|i|s"}, PRC)
 		s.Equal("2020-08-05 01:02:03 +0800 CST", c.ToString())
 		s.Equal("2006|1|2 03|04|05", c.CurrentLayout())
+	})
+
+	s.Run("clock change at midnight", func() {
+		s.Equal("2024-09-08 01:00:00 -0300 -03", ParseByFormats("2024-09-08", []string{DateFormat}, "America/Santiago").ToString())
 	})
 }
