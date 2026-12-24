@@ -1114,6 +1114,49 @@ func (s *DifferenceSuite) TestCarbon_DiffInString_Hungarian() {
 	s.Equal("10 perc", reference.Copy().SubMinutes(10).SetLocale("hu").DiffInString())
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Finnish() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("1 vuoden päästä", reference.Copy().AddYears(1).SetLocale("fi").DiffForHumans())
+	s.Equal("3 vuoden päästä", reference.Copy().AddYears(3).SetLocale("fi").DiffForHumans())
+	s.Equal("2 kuukauden päästä", reference.Copy().AddMonths(2).SetLocale("fi").DiffForHumans())
+	s.Equal("2 viikon päästä", reference.Copy().AddWeeks(2).SetLocale("fi").DiffForHumans())
+	s.Equal("1 päivän päästä", reference.Copy().AddDays(1).SetLocale("fi").DiffForHumans())
+	s.Equal("3 päivän päästä", reference.Copy().AddDays(3).SetLocale("fi").DiffForHumans())
+	s.Equal("5 tunnin päästä", reference.Copy().AddHours(5).SetLocale("fi").DiffForHumans())
+	s.Equal("10 minuutin päästä", reference.Copy().AddMinutes(10).SetLocale("fi").DiffForHumans())
+	s.Equal("30 sekunnin päästä", reference.Copy().AddSeconds(30).SetLocale("fi").DiffForHumans())
+
+	s.Equal("1 päivä sitten", reference.Copy().SubDays(1).SetLocale("fi").DiffForHumans())
+	s.Equal("3 päivää sitten", reference.Copy().SubDays(3).SetLocale("fi").DiffForHumans())
+	s.Equal("3 päivää", reference.Copy().SubDays(3).SetLocale("fi").DiffInString())
+}
+
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicAccusative() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	// the feminine units change with a count that takes the "one" form
+	s.Equal("1 годину тому", reference.Copy().SubHours(1).SetLocale("uk").DiffForHumans())
+	s.Equal("за 1 годину", reference.Copy().AddHours(1).SetLocale("uk").DiffForHumans())
+	s.Equal("1 хвилину тому", reference.Copy().SubMinutes(1).SetLocale("uk").DiffForHumans())
+	s.Equal("за 21 хвилину", reference.Copy().AddMinutes(21).SetLocale("uk").DiffForHumans())
+	s.Equal("31 секунду тому", reference.Copy().SubSeconds(31).SetLocale("uk").DiffForHumans())
+	s.Equal("11 секунд тому", reference.Copy().SubSeconds(11).SetLocale("uk").DiffForHumans())
+	s.Equal("за 22 хвилини", reference.Copy().AddMinutes(22).SetLocale("uk").DiffForHumans())
+	s.Equal("5 хвилин тому", reference.Copy().SubMinutes(5).SetLocale("uk").DiffForHumans())
+	s.Equal("1 година", reference.Copy().SubHours(1).SetLocale("uk").DiffInString())
+
+	s.Equal("1 godzinę temu", reference.Copy().SubHours(1).SetLocale("pl").DiffForHumans())
+	s.Equal("za 1 godzinę", reference.Copy().AddHours(1).SetLocale("pl").DiffForHumans())
+	s.Equal("1 minutę temu", reference.Copy().SubMinutes(1).SetLocale("pl").DiffForHumans())
+	s.Equal("za 1 sekundę", reference.Copy().AddSeconds(1).SetLocale("pl").DiffForHumans())
+	s.Equal("za 2 godziny", reference.Copy().AddHours(2).SetLocale("pl").DiffForHumans())
+	s.Equal("21 minut temu", reference.Copy().SubMinutes(21).SetLocale("pl").DiffForHumans())
+	s.Equal("1 godzina", reference.Copy().SubHours(1).SetLocale("pl").DiffInString())
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicPlurals() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
@@ -1131,7 +1174,7 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicPlurals() {
 	s.Equal("21 рік тому", reference.Copy().SubYears(21).SetLocale("uk").DiffForHumans())
 	s.Equal("22 роки тому", reference.Copy().SubYears(22).SetLocale("uk").DiffForHumans())
 	s.Equal("25 років тому", reference.Copy().SubYears(25).SetLocale("uk").DiffForHumans())
-	s.Equal("21 година тому", reference.Copy().SubHours(21).SetLocale("uk").DiffForHumans())
+	s.Equal("21 годину тому", reference.Copy().SubHours(21).SetLocale("uk").DiffForHumans())
 	s.Equal("23 години тому", reference.Copy().SubHours(23).SetLocale("uk").DiffForHumans())
 
 	s.Equal("22 lata temu", reference.Copy().SubYears(22).SetLocale("pl").DiffForHumans())
