@@ -3,6 +3,7 @@ package carbon
 import (
 	"bytes"
 	"database/sql/driver"
+	"fmt"
 	"strconv"
 )
 
@@ -66,7 +67,7 @@ func (t TimestampType[T]) MarshalJSON() ([]byte, error) {
 		return []byte(`null`), t.Error
 	}
 	var ts int64
-	switch t.getPrecision() {
+	switch precision := t.getPrecision(); precision {
 	case PrecisionSecond:
 		ts = t.Timestamp()
 	case PrecisionMillisecond:
@@ -75,6 +76,8 @@ func (t TimestampType[T]) MarshalJSON() ([]byte, error) {
 		ts = t.TimestampMicro()
 	case PrecisionNanosecond:
 		ts = t.TimestampNano()
+	default:
+		return nil, fmt.Errorf("unsupported timestamp precision %q", precision)
 	}
 	return []byte(strconv.FormatInt(ts, 10)), nil
 }
@@ -95,7 +98,7 @@ func (t *TimestampType[T]) UnmarshalJSON(src []byte) error {
 		return ErrInvalidTimestamp(v)
 	}
 	var c *Carbon
-	switch t.getPrecision() {
+	switch precision := t.getPrecision(); precision {
 	case PrecisionSecond:
 		c = CreateFromTimestamp(ts, DefaultTimezone)
 	case PrecisionMillisecond:
@@ -104,6 +107,8 @@ func (t *TimestampType[T]) UnmarshalJSON(src []byte) error {
 		c = CreateFromTimestampMicro(ts, DefaultTimezone)
 	case PrecisionNanosecond:
 		c = CreateFromTimestampNano(ts, DefaultTimezone)
+	default:
+		return fmt.Errorf("unsupported timestamp precision %q", precision)
 	}
 	*t = *NewTimestampType[T](c)
 	return t.Error
