@@ -1,6 +1,7 @@
 package carbon
 
 import (
+	"strconv"
 	"testing"
 	"time"
 
@@ -17,6 +18,33 @@ func TestTravelerSuite(t *testing.T) {
 
 func (s *TravelerSuite) TearDownTest() {
 	ClearTestNow()
+}
+
+func TestZeroCalendarShiftRepeatedHour(t *testing.T) {
+	// Both instants display as 01:30 in New York on the fall-back date.
+	for _, hour := range []int{5, 6} {
+		instant := time.Date(2024, time.November, 3, hour, 30, 0, 123, time.UTC)
+		c := CreateFromStdTime(instant, "America/New_York")
+		if c.Error != nil {
+			t.Fatal(c.Error)
+		}
+		for _, tc := range []struct {
+			name  string
+			shift func(int) *Carbon
+		}{
+			{"AddDays", c.AddDays},
+			{"AddWeekdays", c.AddWeekdays},
+			{"AddMonths", c.AddMonths},
+			{"AddMonthsNoOverflow", c.AddMonthsNoOverflow},
+			{"AddYears", c.AddYears},
+			{"AddYearsNoOverflow", c.AddYearsNoOverflow},
+		} {
+			got := tc.shift(0)
+			if got == c || !got.StdTime().Equal(instant) {
+				t.Errorf("%s(0) = %v, want a copy at %v", tc.name, got.StdTime(), instant)
+			}
+		}
+	}
 }
 
 func (s *TravelerSuite) TestNow() {
@@ -2856,5 +2884,50 @@ func (s *TravelerSuite) TestCarbon_SubNanosecond() {
 		c := Parse("2020-08-05 13:14:15").SubNanosecond()
 		s.False(c.HasError())
 		s.Equal("2020-08-05 13:14:14.999999999 +0000 UTC", c.ToString())
+	})
+}
+
+func (s *TravelerSuite) TestCarbon_shiftLongerThanDuration() {
+	if strconv.IntSize < 64 {
+		s.T().Skip("int is too small for these shifts")
+	}
+	// 1970-01-01 to 9999-12-31 is 2932896 days, far more than the 292 years of a Duration
+	seconds := int64(2932896) * SecondsPerDay
+
+	tests := []struct {
+		name     string
+		add, sub func(c *Carbon, count int) *Carbon
+		count    int64
+	}{
+		{"hours", (*Carbon).AddHours, (*Carbon).SubHours, seconds / SecondsPerHour},
+		{"minutes", (*Carbon).AddMinutes, (*Carbon).SubMinutes, seconds / SecondsPerMinute},
+		{"seconds", (*Carbon).AddSeconds, (*Carbon).SubSeconds, seconds},
+		{"milliseconds", (*Carbon).AddMilliseconds, (*Carbon).SubMilliseconds, seconds * 1e3},
+		{"microseconds", (*Carbon).AddMicroseconds, (*Carbon).SubMicroseconds, seconds * 1e6},
+	}
+	for _, tt := range tests {
+		s.Run(tt.name, func() {
+			count := int(tt.count)
+			start, end := Parse("1970-01-01 08:00:00.123456789", PRC), Parse("9999-12-31 08:00:00.123456789", PRC)
+			s.Equal(end.ToString(), tt.add(start, count).ToString())
+			s.Equal(end.ToString(), tt.sub(start, -count).ToString())
+			s.Equal(start.ToString(), tt.sub(end, count).ToString())
+			s.Equal(start.ToString(), tt.add(end, -count).ToString())
+		})
+	}
+
+	s.Run("part of a second", func() {
+		start, count := Parse("1970-01-01 00:00:00.5"), int64(10000000000999)
+		s.Equal("2286-11-20 17:46:41.499 +0000 UTC", start.AddMilliseconds(int(count)).ToString())
+		s.Equal("1653-02-10 06:13:19.501 +0000 UTC", start.SubMilliseconds(int(count)).ToString())
+	})
+
+	s.Run("around the limit of a duration", func() {
+		start := Parse("2020-08-05 13:14:15.5")
+		limit := int64(maxDuration / time.Second)
+		for _, count := range []int64{limit - 1, limit, limit + 1, limit + 2} {
+			s.Equal(start.Timestamp()+count, start.AddSeconds(int(count)).Timestamp())
+			s.Equal(start.Timestamp()-count, start.SubSeconds(int(count)).Timestamp())
+		}
 	})
 }
