@@ -20,6 +20,33 @@ func (s *TravelerSuite) TearDownTest() {
 	ClearTestNow()
 }
 
+func TestZeroCalendarShiftRepeatedHour(t *testing.T) {
+	// Both instants display as 01:30 in New York on the fall-back date.
+	for _, hour := range []int{5, 6} {
+		instant := time.Date(2024, time.November, 3, hour, 30, 0, 123, time.UTC)
+		c := CreateFromStdTime(instant, "America/New_York")
+		if c.Error != nil {
+			t.Fatal(c.Error)
+		}
+		for _, tc := range []struct {
+			name  string
+			shift func(int) *Carbon
+		}{
+			{"AddDays", c.AddDays},
+			{"AddWeekdays", c.AddWeekdays},
+			{"AddMonths", c.AddMonths},
+			{"AddMonthsNoOverflow", c.AddMonthsNoOverflow},
+			{"AddYears", c.AddYears},
+			{"AddYearsNoOverflow", c.AddYearsNoOverflow},
+		} {
+			got := tc.shift(0)
+			if got == c || !got.StdTime().Equal(instant) {
+				t.Errorf("%s(0) = %v, want a copy at %v", tc.name, got.StdTime(), instant)
+			}
+		}
+	}
+}
+
 func (s *TravelerSuite) TestNow() {
 	s.Run("without timezone", func() {
 		c := Now()
