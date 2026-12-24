@@ -439,7 +439,7 @@ func (c *Carbon) AddHours(hours int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(hours) * time.Hour)
+	result.time = addUnits(c.StdTime(), hours, time.Hour)
 	return result
 }
 
@@ -464,7 +464,7 @@ func (c *Carbon) AddMinutes(minutes int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(minutes) * time.Minute)
+	result.time = addUnits(c.StdTime(), minutes, time.Minute)
 	return result
 }
 
@@ -489,7 +489,7 @@ func (c *Carbon) AddSeconds(seconds int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(seconds) * time.Second)
+	result.time = addUnits(c.StdTime(), seconds, time.Second)
 	return result
 }
 
@@ -514,7 +514,7 @@ func (c *Carbon) AddMilliseconds(milliseconds int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(milliseconds) * time.Millisecond)
+	result.time = addUnits(c.StdTime(), milliseconds, time.Millisecond)
 	return result
 }
 
@@ -539,7 +539,7 @@ func (c *Carbon) AddMicroseconds(microseconds int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(microseconds) * time.Microsecond)
+	result.time = addUnits(c.StdTime(), microseconds, time.Microsecond)
 	return result
 }
 
@@ -581,4 +581,21 @@ func (c *Carbon) SubNanoseconds(nanoseconds int) *Carbon {
 // SubNanosecond subtracts one nanosecond.
 func (c *Carbon) SubNanosecond() *Carbon {
 	return c.SubNanoseconds(1)
+}
+
+// addUnits adds count units, a unit being an hour or shorter. A Duration only
+// holds about 292 years, so a longer shift is applied to the unix time instead.
+func addUnits(t StdTime, count int, unit Duration) StdTime {
+	n, limit := int64(count), int64(maxDuration/unit)
+	if n >= -limit && n <= limit {
+		return t.Add(Duration(n) * unit)
+	}
+	var seconds, nanoseconds int64
+	if unit >= time.Second {
+		seconds = n * int64(unit/time.Second)
+	} else {
+		unitsPerSecond := int64(time.Second / unit)
+		seconds, nanoseconds = n/unitsPerSecond, n%unitsPerSecond*int64(unit)
+	}
+	return time.Unix(t.Unix()+seconds, int64(t.Nanosecond())+nanoseconds).In(t.Location())
 }
