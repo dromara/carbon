@@ -1159,6 +1159,17 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_ArabicPlurals() {
 	s.Equal("45 ثانية مضت", reference.Copy().SubSeconds(45).SetLocale("ar").DiffForHumans())
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Turkish() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 gün önce", reference.Copy().SubDays(3).SetLocale("tr").DiffForHumans())
+	s.Equal("3 gün sonra", reference.Copy().AddDays(3).SetLocale("tr").DiffForHumans())
+	s.Equal("bir saat sonra", reference.Copy().AddHours(1).SetLocale("tr").DiffForHumans())
+	s.Equal("3 gün sonra", reference.Copy().AddDays(3).SetLocale("tr").DiffForHumans(reference))
+	s.Equal("3 gün önce", reference.Copy().SubDays(3).SetLocale("tr").DiffForHumans(reference))
+}
+
 func (s *DifferenceSuite) TestCarbon_getDiffInMonths() {
 	s.Run("nil carbon", func() {
 		var c *Carbon
