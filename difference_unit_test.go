@@ -1148,15 +1148,15 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_ArabicPlurals() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
 
-	s.Equal("1 سنة مضت", reference.Copy().SubYears(1).SetLocale("ar").DiffForHumans())
-	s.Equal("2 سنتين مضت", reference.Copy().SubYears(2).SetLocale("ar").DiffForHumans())
-	s.Equal("3 سنوات مضت", reference.Copy().SubYears(3).SetLocale("ar").DiffForHumans())
-	s.Equal("11 سنة مضت", reference.Copy().SubYears(11).SetLocale("ar").DiffForHumans())
-	s.Equal("من 11 ساعة", reference.Copy().AddHours(11).SetLocale("ar").DiffForHumans())
-	s.Equal("21 دقيقة مضت", reference.Copy().SubMinutes(21).SetLocale("ar").DiffForHumans())
-	s.Equal("من 5 أيام", reference.Copy().AddDays(5).SetLocale("ar").DiffForHumans())
-	s.Equal("من 6 أيام", reference.Copy().AddDays(6).SetLocale("ar").DiffForHumans())
-	s.Equal("45 ثانية مضت", reference.Copy().SubSeconds(45).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 1 سنة", reference.Copy().SubYears(1).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 2 سنتين", reference.Copy().SubYears(2).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 3 سنوات", reference.Copy().SubYears(3).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 11 سنة", reference.Copy().SubYears(11).SetLocale("ar").DiffForHumans())
+	s.Equal("خلال 11 ساعة", reference.Copy().AddHours(11).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 21 دقيقة", reference.Copy().SubMinutes(21).SetLocale("ar").DiffForHumans())
+	s.Equal("خلال 5 أيام", reference.Copy().AddDays(5).SetLocale("ar").DiffForHumans())
+	s.Equal("خلال 6 أيام", reference.Copy().AddDays(6).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 45 ثانية", reference.Copy().SubSeconds(45).SetLocale("ar").DiffForHumans())
 }
 
 func (s *DifferenceSuite) TestCarbon_getDiffInMonths() {
