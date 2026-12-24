@@ -1076,6 +1076,44 @@ func (s *DifferenceSuite) TestCarbon_DiffInString_German() {
 	s.Equal("2 Monate", reference.Copy().SubMonths(2).SetLocale("de").DiffInString())
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Hungarian() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("most", reference.Copy().SetLocale("hu").DiffForHumans())
+
+	s.Equal("3 éve", reference.Copy().SubYears(3).SetLocale("hu").DiffForHumans())
+	s.Equal("2 hónapja", reference.Copy().SubMonths(2).SetLocale("hu").DiffForHumans())
+	s.Equal("2 hete", reference.Copy().SubWeeks(2).SetLocale("hu").DiffForHumans())
+	s.Equal("1 napja", reference.Copy().SubDays(1).SetLocale("hu").DiffForHumans())
+	s.Equal("3 napja", reference.Copy().SubDays(3).SetLocale("hu").DiffForHumans())
+	s.Equal("5 órája", reference.Copy().SubHours(5).SetLocale("hu").DiffForHumans())
+	s.Equal("10 perce", reference.Copy().SubMinutes(10).SetLocale("hu").DiffForHumans())
+	s.Equal("30 másodperce", reference.Copy().SubSeconds(30).SetLocale("hu").DiffForHumans())
+
+	s.Equal("1 nap múlva", reference.Copy().AddDays(1).SetLocale("hu").DiffForHumans())
+	s.Equal("3 nap múlva", reference.Copy().AddDays(3).SetLocale("hu").DiffForHumans())
+	s.Equal("10 perc múlva", reference.Copy().AddMinutes(10).SetLocale("hu").DiffForHumans())
+
+	s.Equal("3 évvel korábban", reference.Copy().SubYears(3).SetLocale("hu").DiffForHumans(reference))
+	s.Equal("2 hónappal korábban", reference.Copy().SubMonths(2).SetLocale("hu").DiffForHumans(reference))
+	s.Equal("2 héttel korábban", reference.Copy().SubWeeks(2).SetLocale("hu").DiffForHumans(reference))
+	s.Equal("1 nappal korábban", reference.Copy().SubDays(1).SetLocale("hu").DiffForHumans(reference))
+	s.Equal("3 nappal később", reference.Copy().AddDays(3).SetLocale("hu").DiffForHumans(reference))
+	s.Equal("5 órával később", reference.Copy().AddHours(5).SetLocale("hu").DiffForHumans(reference))
+	s.Equal("10 perccel később", reference.Copy().AddMinutes(10).SetLocale("hu").DiffForHumans(reference))
+	s.Equal("30 másodperccel később", reference.Copy().AddSeconds(30).SetLocale("hu").DiffForHumans(reference))
+}
+
+func (s *DifferenceSuite) TestCarbon_DiffInString_Hungarian() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 év", reference.Copy().SubYears(3).SetLocale("hu").DiffInString())
+	s.Equal("3 nap", reference.Copy().SubDays(3).SetLocale("hu").DiffAbsInString())
+	s.Equal("10 perc", reference.Copy().SubMinutes(10).SetLocale("hu").DiffInString())
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicPlurals() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
