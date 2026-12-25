@@ -2,12 +2,21 @@ package carbon
 
 import "time"
 
+// periodStartYear rounds down to a multiple of years, including before year zero.
+func periodStartYear(year, years int) int {
+	remainder := year % years
+	if remainder < 0 {
+		remainder += years
+	}
+	return year - remainder
+}
+
 // StartOfCentury returns a Carbon instance for start of the century.
 func (c *Carbon) StartOfCentury() *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	return c.startBoundary(c.Year()/YearsPerCentury*YearsPerCentury, MinMonth, MinDay)
+	return c.startBoundary(periodStartYear(c.Year(), YearsPerCentury), MinMonth, MinDay)
 }
 
 // EndOfCentury returns a Carbon instance for end of the century.
@@ -15,7 +24,7 @@ func (c *Carbon) EndOfCentury() *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	return c.endBoundary(c.Year()/YearsPerCentury*YearsPerCentury+99, MaxMonth, MaxDay)
+	return c.endBoundary(periodStartYear(c.Year(), YearsPerCentury)+YearsPerCentury-1, MaxMonth, MaxDay)
 }
 
 // StartOfDecade returns a Carbon instance for start of the decade.
@@ -23,7 +32,7 @@ func (c *Carbon) StartOfDecade() *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	return c.startBoundary(c.Year()/YearsPerDecade*YearsPerDecade, MinMonth, MinDay)
+	return c.startBoundary(periodStartYear(c.Year(), YearsPerDecade), MinMonth, MinDay)
 }
 
 // EndOfDecade returns a Carbon instance for end of the decade.
@@ -31,7 +40,7 @@ func (c *Carbon) EndOfDecade() *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	return c.endBoundary(c.Year()/YearsPerDecade*YearsPerDecade+9, MaxMonth, MaxDay)
+	return c.endBoundary(periodStartYear(c.Year(), YearsPerDecade)+YearsPerDecade-1, MaxMonth, MaxDay)
 }
 
 // StartOfYear returns a Carbon instance for start of the year.

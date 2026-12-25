@@ -169,6 +169,10 @@ func (c *Carbon) AddYears(years int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	// Rebuilding a repeated wall time can select the other UTC offset.
+	if years == 0 {
+		return result
+	}
 	result.time = c.StdTime().AddDate(years, 0, 0)
 	return result
 }
@@ -179,6 +183,9 @@ func (c *Carbon) AddYearsNoOverflow(years int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if years == 0 {
+		return result
+	}
 	nanosecond := result.Nanosecond()
 	year, month, day, hour, minute, second := result.DateTime()
 	// get the last day of this month after some years, on the calendar and not
@@ -270,6 +277,9 @@ func (c *Carbon) AddMonths(months int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if months == 0 {
+		return result
+	}
 	result.time = c.StdTime().AddDate(0, months, 0)
 	return result
 }
@@ -280,6 +290,9 @@ func (c *Carbon) AddMonthsNoOverflow(months int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if months == 0 {
+		return result
+	}
 	nanosecond := result.Nanosecond()
 	year, month, day, hour, minute, second := result.DateTime()
 	// get the last day of this month after some months, on the calendar and not
@@ -348,6 +361,9 @@ func (c *Carbon) AddDays(days int) *Carbon {
 		return c
 	}
 	result := c.Copy()
+	if days == 0 {
+		return result
+	}
 	result.time = c.StdTime().AddDate(0, 0, days)
 	return result
 }
@@ -399,9 +415,7 @@ func (c *Carbon) AddWeekdays(weekdays int) *Carbon {
 			weekday, days = (weekday+step+DaysPerWeek)%DaysPerWeek, days+step
 		}
 	}
-	result := c.Copy()
-	result.time = stdTime.AddDate(0, 0, days)
-	return result
+	return c.AddDays(days)
 }
 
 // AddWeekday adds one weekday.
@@ -425,7 +439,7 @@ func (c *Carbon) AddHours(hours int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(hours) * time.Hour)
+	result.time = addUnits(c.StdTime(), hours, time.Hour)
 	return result
 }
 
@@ -450,7 +464,7 @@ func (c *Carbon) AddMinutes(minutes int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(minutes) * time.Minute)
+	result.time = addUnits(c.StdTime(), minutes, time.Minute)
 	return result
 }
 
@@ -475,7 +489,7 @@ func (c *Carbon) AddSeconds(seconds int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(seconds) * time.Second)
+	result.time = addUnits(c.StdTime(), seconds, time.Second)
 	return result
 }
 
@@ -500,7 +514,7 @@ func (c *Carbon) AddMilliseconds(milliseconds int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(milliseconds) * time.Millisecond)
+	result.time = addUnits(c.StdTime(), milliseconds, time.Millisecond)
 	return result
 }
 
@@ -525,7 +539,7 @@ func (c *Carbon) AddMicroseconds(microseconds int) *Carbon {
 		return c
 	}
 	result := c.Copy()
-	result.time = c.StdTime().Add(Duration(microseconds) * time.Microsecond)
+	result.time = addUnits(c.StdTime(), microseconds, time.Microsecond)
 	return result
 }
 
@@ -567,4 +581,21 @@ func (c *Carbon) SubNanoseconds(nanoseconds int) *Carbon {
 // SubNanosecond subtracts one nanosecond.
 func (c *Carbon) SubNanosecond() *Carbon {
 	return c.SubNanoseconds(1)
+}
+
+// addUnits adds count units, a unit being an hour or shorter. A Duration only
+// holds about 292 years, so a longer shift is applied to the unix time instead.
+func addUnits(t StdTime, count int, unit Duration) StdTime {
+	n, limit := int64(count), int64(maxDuration/unit)
+	if n >= -limit && n <= limit {
+		return t.Add(Duration(n) * unit)
+	}
+	var seconds, nanoseconds int64
+	if unit >= time.Second {
+		seconds = n * int64(unit/time.Second)
+	} else {
+		unitsPerSecond := int64(time.Second / unit)
+		seconds, nanoseconds = n/unitsPerSecond, n%unitsPerSecond*int64(unit)
+	}
+	return time.Unix(t.Unix()+seconds, int64(t.Nanosecond())+nanoseconds).In(t.Location())
 }
