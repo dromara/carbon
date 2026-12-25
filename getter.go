@@ -15,6 +15,15 @@ func (c *Carbon) StdTime() StdTime {
 	return c.time.In(c.loc)
 }
 
+// location returns the location of the Carbon instance. A zero Carbon{} has
+// none, so it is in UTC, like a zero time.Time.
+func (c *Carbon) location() *Location {
+	if c.loc == nil {
+		return time.UTC
+	}
+	return c.loc
+}
+
 // DaysInYear gets total days in year like 365.
 func (c *Carbon) DaysInYear() int {
 	if c.IsInvalid() {
