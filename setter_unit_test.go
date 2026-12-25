@@ -1389,6 +1389,27 @@ func (s *SetterSuite) TestCarbon_SetDay() {
 	})
 }
 
+func TestUnchangedFieldRepeatedHour(t *testing.T) {
+	// Both instants display as 01:30, but have different UTC offsets.
+	for _, hour := range []int{5, 6} {
+		instant := time.Date(2024, time.November, 3, hour, 30, 0, 123, time.UTC)
+		c := CreateFromStdTime(instant, "America/New_York")
+		if c.Error != nil {
+			t.Fatal(c.Error)
+		}
+		for name, got := range map[string]*Carbon{
+			"SetYear":  c.Copy().SetYear(c.Year()),
+			"SetMonth": c.Copy().SetMonth(c.Month()),
+			"SetDay":   c.Copy().SetDay(c.Day()),
+			"SetHour":  c.Copy().SetHour(c.Hour()),
+		} {
+			if !got.StdTime().Equal(instant) {
+				t.Errorf("%s changed %v to %v", name, instant, got.StdTime())
+			}
+		}
+	}
+}
+
 func (s *SetterSuite) TestCarbon_SetHour() {
 	s.Run("nil carbon", func() {
 		var c *Carbon
