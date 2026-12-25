@@ -1191,15 +1191,45 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_ArabicPlurals() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
 
-	s.Equal("1 سنة مضت", reference.Copy().SubYears(1).SetLocale("ar").DiffForHumans())
-	s.Equal("2 سنتين مضت", reference.Copy().SubYears(2).SetLocale("ar").DiffForHumans())
-	s.Equal("3 سنوات مضت", reference.Copy().SubYears(3).SetLocale("ar").DiffForHumans())
-	s.Equal("11 سنة مضت", reference.Copy().SubYears(11).SetLocale("ar").DiffForHumans())
-	s.Equal("من 11 ساعة", reference.Copy().AddHours(11).SetLocale("ar").DiffForHumans())
-	s.Equal("21 دقيقة مضت", reference.Copy().SubMinutes(21).SetLocale("ar").DiffForHumans())
-	s.Equal("من 5 أيام", reference.Copy().AddDays(5).SetLocale("ar").DiffForHumans())
-	s.Equal("من 6 أيام", reference.Copy().AddDays(6).SetLocale("ar").DiffForHumans())
-	s.Equal("45 ثانية مضت", reference.Copy().SubSeconds(45).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 1 سنة", reference.Copy().SubYears(1).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 2 سنتين", reference.Copy().SubYears(2).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 3 سنوات", reference.Copy().SubYears(3).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 11 سنة", reference.Copy().SubYears(11).SetLocale("ar").DiffForHumans())
+	s.Equal("خلال 11 ساعة", reference.Copy().AddHours(11).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 21 دقيقة", reference.Copy().SubMinutes(21).SetLocale("ar").DiffForHumans())
+	s.Equal("خلال 5 أيام", reference.Copy().AddDays(5).SetLocale("ar").DiffForHumans())
+	s.Equal("خلال 6 أيام", reference.Copy().AddDays(6).SetLocale("ar").DiffForHumans())
+	s.Equal("قبل 45 ثانية", reference.Copy().SubSeconds(45).SetLocale("ar").DiffForHumans())
+}
+
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicAccusative() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	uk := reference.Copy().SetLocale("uk")
+	s.Equal("1 годину тому", uk.SubHours(1).DiffForHumans())
+	s.Equal("1 хвилину тому", uk.SubMinutes(1).DiffForHumans())
+	s.Equal("1 секунду тому", uk.SubSeconds(1).DiffForHumans())
+	s.Equal("за 1 годину", uk.AddHours(1).DiffForHumans())
+	s.Equal("за 1 хвилину", uk.AddMinutes(1).DiffForHumans())
+	s.Equal("за 1 секунду", uk.AddSeconds(1).DiffForHumans())
+	s.Equal("31 хвилину тому", uk.SubMinutes(31).DiffForHumans())
+	s.Equal("за 22 хвилини", uk.AddMinutes(22).DiffForHumans())
+	s.Equal("5 секунд тому", uk.SubSeconds(5).DiffForHumans())
+
+	pl := reference.Copy().SetLocale("pl")
+	s.Equal("1 godzinę temu", pl.SubHours(1).DiffForHumans())
+	s.Equal("1 minutę temu", pl.SubMinutes(1).DiffForHumans())
+	s.Equal("1 sekundę temu", pl.SubSeconds(1).DiffForHumans())
+	s.Equal("za 1 godzinę", pl.AddHours(1).DiffForHumans())
+	s.Equal("za 1 minutę", pl.AddMinutes(1).DiffForHumans())
+	s.Equal("za 1 sekundę", pl.AddSeconds(1).DiffForHumans())
+	s.Equal("21 minut temu", pl.SubMinutes(21).DiffForHumans())
+	s.Equal("za 22 minuty", pl.AddMinutes(22).DiffForHumans())
+
+	// a duration on its own stays in the nominative
+	s.Equal("1 година", uk.DiffInString(uk.AddHours(1)))
+	s.Equal("1 minuta", pl.DiffInString(pl.AddMinutes(1)))
 }
 
 func (s *DifferenceSuite) TestCarbon_getDiffInMonths() {

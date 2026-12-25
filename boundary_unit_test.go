@@ -15,6 +15,34 @@ func TestBoundarySuite(t *testing.T) {
 	suite.Run(t, new(BoundarySuite))
 }
 
+func TestNegativeYearBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		year, decade, century int
+	}{
+		{-101, -110, -200},
+		{-100, -100, -100},
+		{-10, -10, -100},
+		{-1, -10, -100},
+		{0, 0, 0},
+		{2026, 2020, 2000},
+	} {
+		c := CreateFromDate(tc.year, 6, 1, UTC)
+		if c.StartOfDecade().Year() != tc.decade || c.EndOfDecade().Year() != tc.decade+9 {
+			t.Errorf("year %d: expected decade starting in %d", tc.year, tc.decade)
+		}
+		if c.StartOfCentury().Year() != tc.century || c.EndOfCentury().Year() != tc.century+99 {
+			t.Errorf("year %d: expected century starting in %d", tc.year, tc.century)
+		}
+		if !c.IsSameDecade(c.StartOfDecade()) || !c.IsSameCentury(c.StartOfCentury()) {
+			t.Errorf("year %d: comparisons disagree with boundaries", tc.year)
+		}
+	}
+	before, after := CreateFromDate(-1, 12, 31, UTC), CreateFromDate(0, 1, 1, UTC)
+	if before.IsSameDecade(after) || before.IsSameCentury(after) {
+		t.Error("year zero should start a new decade and century")
+	}
+}
+
 func TestCarbon_HourBoundariesRejectInvalidCarbon(t *testing.T) {
 	var c *Carbon
 	if got := c.StartOfHour(); got != nil {
