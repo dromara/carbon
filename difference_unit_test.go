@@ -970,6 +970,19 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Bulgarian() {
 	s.Equal("3 дни преди", reference.Copy().SubDays(3).SetLocale("bg").DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Indonesian() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 hari yang lalu", reference.Copy().SubDays(3).SetLocale("id").DiffForHumans())
+	s.Equal("dalam 3 hari", reference.Copy().AddDays(3).SetLocale("id").DiffForHumans())
+	s.Equal("dalam 1 jam", reference.Copy().AddHours(1).SetLocale("id").DiffForHumans())
+	s.Equal("3 hari sesudah", reference.Copy().AddDays(3).SetLocale("id").DiffForHumans(reference))
+	s.Equal("3 hari sebelum", reference.Copy().SubDays(3).SetLocale("id").DiffForHumans(reference))
+
+	s.Equal("Musim Dingin", Parse("2020-12-05").SetLocale("id").Season())
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_Russian() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
