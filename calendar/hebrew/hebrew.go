@@ -29,6 +29,12 @@ var (
 	HeWeeks  = []string{"ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"}
 )
 
+// Names of the twelfth month in a leap year, where it is the first of two Adars.
+const (
+	enAdarAleph = "Adar Aleph"
+	heAdarAleph = "אדר א"
+)
+
 type Hebrew struct {
 	year, month, day int
 	Error            error
@@ -142,12 +148,21 @@ func (h *Hebrew) ToMonthString(locale ...Locale) string {
 		loc = locale[0]
 	}
 	idx := h.month - 1
+	// A leap year has two Adars. The twelfth month is then Adar Aleph, not
+	// plain Adar, which is the name of the only Adar of a common year.
+	firstAdar := h.month == 12 && isLeapYear(h.year)
 	switch loc {
 	case EnLocale:
+		if firstAdar {
+			return enAdarAleph
+		}
 		if idx >= 0 && idx < len(EnMonths) {
 			return EnMonths[idx]
 		}
 	case HeLocale:
+		if firstAdar {
+			return heAdarAleph
+		}
 		if idx >= 0 && idx < len(HeMonths) {
 			return HeMonths[idx]
 		}
