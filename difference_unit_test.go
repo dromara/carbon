@@ -1036,6 +1036,17 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Dutch() {
 	s.Equal("2 jaar later", reference.Copy().AddYears(2).SetLocale("nl").DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Afrikaans() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 dae gelede", reference.Copy().SubDays(3).SetLocale("af").DiffForHumans())
+	s.Equal("oor 3 dae", reference.Copy().AddDays(3).SetLocale("af").DiffForHumans())
+	s.Equal("oor 1 uur", reference.Copy().AddHours(1).SetLocale("af").DiffForHumans())
+	s.Equal("3 dae na", reference.Copy().AddDays(3).SetLocale("af").DiffForHumans(reference))
+	s.Equal("3 dae voor", reference.Copy().SubDays(3).SetLocale("af").DiffForHumans(reference))
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffInString_Dutch() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
