@@ -28,8 +28,8 @@ func NewJulian(f float64) (j *Julian) {
 	// get length of the integer part
 	l := len(strconv.Itoa(int(f)))
 	switch l {
-	// modified julian day
-	case 5:
+	// modified julian day; six digits are the days from 2132-08-31 on
+	case 5, 6:
 		j.mjd = f
 		j.jd = f + diffJdFromMjd
 	// julian day
