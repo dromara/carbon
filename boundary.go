@@ -292,7 +292,12 @@ func (c *Carbon) StartOfMinute() *Carbon {
 	}
 	elapsed := time.Duration(c.Second())*time.Second + time.Duration(c.Nanosecond())
 	result := c.Copy()
-	result.time = result.time.Add(-elapsed)
+	now := c.StdTime()
+	result.time = now.Add(-elapsed)
+	// A forward offset change can skip the first seconds of a minute.
+	if _, before := result.time.Zone(); before != c.ZoneOffset() {
+		result.time = firstOffsetChange(result.time, now)
+	}
 	return result
 }
 
