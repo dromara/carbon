@@ -146,7 +146,7 @@ func create(year, month, day, hour, minute, second, nanosecond int, timezone ...
 // creates a new Carbon instance from a given date, time and nanosecond based on the existing Carbon.
 func (c *Carbon) create(year, month, day, hour, minute, second, nanosecond int) *Carbon {
 	return &Carbon{
-		time:          time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc),
+		time:          time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.location()),
 		weekStartsAt:  c.weekStartsAt,
 		weekendDays:   c.weekendDays,
 		loc:           c.loc,
