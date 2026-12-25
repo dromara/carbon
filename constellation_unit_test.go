@@ -154,6 +154,21 @@ func (s *ConstellationSuite) TestCarbon_IsAries() {
 	})
 }
 
+func (s *ConstellationSuite) TestCarbon_Constellation_Danish() {
+	s.Equal("vædderen", Parse("2020-04-05").SetLocale("da").Constellation())
+	s.Equal("tyren", Parse("2020-05-05").SetLocale("da").Constellation())
+	s.Equal("tvillingerne", Parse("2020-06-05").SetLocale("da").Constellation())
+	s.Equal("krebsen", Parse("2020-07-05").SetLocale("da").Constellation())
+	s.Equal("løven", Parse("2020-08-05").SetLocale("da").Constellation())
+	s.Equal("jomfruen", Parse("2020-09-05").SetLocale("da").Constellation())
+	s.Equal("vægten", Parse("2020-10-05").SetLocale("da").Constellation())
+	s.Equal("skorpionen", Parse("2020-11-05").SetLocale("da").Constellation())
+	s.Equal("skytten", Parse("2020-12-05").SetLocale("da").Constellation())
+	s.Equal("stenbukken", Parse("2020-01-05").SetLocale("da").Constellation())
+	s.Equal("vandmanden", Parse("2020-02-05").SetLocale("da").Constellation())
+	s.Equal("fiskene", Parse("2020-03-05").SetLocale("da").Constellation())
+}
+
 func (s *ConstellationSuite) TestCarbon_IsTaurus() {
 	s.Run("nil carbon", func() {
 		var c *Carbon
