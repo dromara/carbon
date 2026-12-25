@@ -15,8 +15,8 @@
   "minute": "1 minut|%d minuter",
   "second": "1 sekund|%d sekunder",
   "now": "just nu",
-  "ago": "%s sedan",
-  "from_now": "%s fr.o.m. nu",
+  "ago": "för %s sedan",
+  "from_now": "om %s",
   "before": "%s innan",
   "after": "%s efter"
 }
