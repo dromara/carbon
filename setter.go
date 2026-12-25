@@ -1,9 +1,6 @@
 package carbon
 
-import (
-	"sync"
-	"time"
-)
+import "time"
 
 // SetLayout sets globally default layout.
 func SetLayout(layout string) *Carbon {
@@ -166,18 +163,7 @@ func (c *Carbon) SetLanguage(lang *Language) *Carbon {
 		c.Error = ErrInvalidLanguage(lang)
 		return c
 	}
-	lang.rw.RLock()
-	resources := lang.resources
-	lang.rw.RUnlock()
-
-	c.lang = &Language{
-		dir:       lang.dir,
-		locale:    lang.locale,
-		resources: resources,
-		shared:    true,
-		Error:     lang.Error,
-		rw:        new(sync.RWMutex),
-	}
+	c.lang = lang.Copy()
 	return c
 }
 
