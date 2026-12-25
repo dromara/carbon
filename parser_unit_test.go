@@ -362,6 +362,17 @@ func (s *ParserSuite) TestParseByFormat() {
 		s.Equal("2020-08-05 13:14:15 +0800 CST", ParseByFormat("It is 2020-08-05 13:14:15", "\\I\\t \\i\\s Y-m-d H:i:s", PRC).ToString())
 		s.Equal("2020-08-05 13:14:15 +0800 CST", ParseByFormat("今天是 2020年08月05日13时14分15秒", "今天是 Y年m月d日H时i分s秒", PRC).ToString())
 	})
+
+	s.Run("hour without leading zeros", func() {
+		s.Equal("2020-08-05 09:05:00 +0000 UTC", ParseByFormat("2020-08-05 9:05:00", "Y-m-d G:i:s").ToString())
+		s.Equal("2020-08-05 13:14:15 +0800 CST", ParseByFormat("2020-08-05 13:14:15", "Y-m-d G:i:s", PRC).ToString())
+		s.Equal("2020-08-05 09:05:00 +0000 UTC", ParseByFormats("2020/8/5 9:05", []string{"Y-m-d G:i", "Y/n/j G:i"}).ToString())
+
+		for hour := MinHour; hour <= MaxHour; hour++ {
+			c := CreateFromDateTime(2020, 8, 5, hour, 14, 15)
+			s.Equal(c.ToString(), ParseByFormat(c.Format("Y-m-d G:i:s"), "Y-m-d G:i:s").ToString())
+		}
+	})
 }
 
 func (s *ParserSuite) TestParseByFormats() {

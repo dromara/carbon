@@ -105,6 +105,8 @@ func format2layout(format string) string {
 			buffer = append(buffer, layout...)
 		} else {
 			switch format[i] {
+			case 'G': // 24-hour format, no padding, "15" also parses a single digit
+				buffer = append(buffer, formatMap['H']...)
 			case '\\': // raw output, no parse
 				// Ensure we don't go out of bounds
 				if i+1 < len(format) {
