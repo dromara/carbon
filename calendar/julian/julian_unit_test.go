@@ -9,6 +9,12 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestJulianFractionalDayDigits(t *testing.T) {
+	assert.Equal(t, 2500000.0, NewJulian(99999.5).JD())
+	assert.Equal(t, 99999.5, NewJulian(2500000).MJD())
+	assert.Equal(t, 9999999.5, NewJulian(9999999.5).JD())
+}
+
 func TestFromStdTime(t *testing.T) {
 	t.Run("zero time", func(t *testing.T) {
 		assert.Equal(t, 1721423.5, FromStdTime(time.Time{}).JD())

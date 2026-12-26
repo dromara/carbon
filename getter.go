@@ -203,7 +203,7 @@ func (c *Carbon) Century() int {
 	if c.IsInvalid() {
 		return 0
 	}
-	return c.Year()/YearsPerCentury + 1
+	return periodStartYear(c.Year(), YearsPerCentury)/YearsPerCentury + 1
 }
 
 // Decade gets current decade like 20.
@@ -211,7 +211,8 @@ func (c *Carbon) Decade() int {
 	if c.IsInvalid() {
 		return 0
 	}
-	return c.Year() % YearsPerCentury / YearsPerDecade * YearsPerDecade
+	year := c.Year()
+	return periodStartYear(year, YearsPerDecade) - periodStartYear(year, YearsPerCentury)
 }
 
 // Year gets current year like 2020.
