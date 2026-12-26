@@ -1687,7 +1687,7 @@ func (s *OutputerSuite) TestCarbon_ToRfc7231String() {
 	})
 
 	s.Run("zero carbon", func() {
-		s.Equal("Mon, 01 Jan 0001 00:00:00 UTC", NewCarbon().ToRfc7231String())
+		s.Equal("Mon, 01 Jan 0001 00:00:00 GMT", NewCarbon().ToRfc7231String())
 	})
 
 	s.Run("empty carbon", func() {
@@ -1699,9 +1699,18 @@ func (s *OutputerSuite) TestCarbon_ToRfc7231String() {
 	})
 
 	s.Run("valid carbon", func() {
-		s.Equal("Wed, 05 Aug 2020 13:14:15 UTC", Parse("2020-08-05 13:14:15").ToRfc7231String())
-		s.Equal("Wed, 05 Aug 2020 13:14:15 UTC", Parse("2020-08-05T13:14:15.999999999+00:00").ToRfc7231String())
-		s.Equal("Wed, 05 Aug 2020 00:00:00 CST", Parse("2020-08-05", PRC).ToRfc7231String(PRC))
+		s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", Parse("2020-08-05 13:14:15").ToRfc7231String())
+		s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", Parse("2020-08-05T13:14:15.999999999+00:00").ToRfc7231String())
+		s.Equal("Tue, 04 Aug 2020 16:00:00 GMT", Parse("2020-08-05", PRC).ToRfc7231String(PRC))
+	})
+
+	s.Run("same instant in every timezone", func() {
+		c := Parse("2020-08-05 13:14:15")
+		for _, timezone := range []string{UTC, PRC, NewYork} {
+			s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", c.ToRfc7231String(timezone))
+			s.Equal("Wed, 05 Aug 2020 13:14:15 GMT", c.Copy().SetTimezone(timezone).ToRfc7231String())
+		}
+		s.Equal(UTC, c.Timezone())
 	})
 }
 
