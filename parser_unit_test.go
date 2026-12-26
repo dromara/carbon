@@ -182,6 +182,21 @@ func (s *ParserSuite) TestParse() {
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-01-8T9:2:48").ToString())
 	})
 
+	s.Run("zone without a named abbreviation", func() {
+		for _, tz := range []string{"Asia/Kathmandu", "Australia/Lord_Howe", "America/Sao_Paulo"} {
+			c := CreateFromDateTimeNano(2020, 8, 5, 13, 14, 15, 999999999, tz)
+			s.Equal(c.Timestamp(), Parse(c.ToString(), tz).Timestamp())
+			s.Equal(c.TimestampNano(), Parse(c.ToString(), tz).TimestampNano())
+			s.Equal(c.Timestamp(), Parse(c.ToCookieString(), tz).Timestamp())
+			s.Equal(c.Timestamp(), Parse(c.ToRfc850String(), tz).Timestamp())
+			s.Equal(c.Timestamp(), Parse(c.ToUnixDateString(), tz).Timestamp())
+		}
+		s.Equal("2020-08-05 13:14:15 +0545 +0545", Parse("2020-08-05 13:14:15 +0545 +0545", "Asia/Kathmandu").ToString())
+		s.Equal("2020-08-05 07:29:15 +0000 UTC", Parse("2020-08-05 13:14:15 +0545 +0545").ToString())
+		// named abbreviations still parse as before
+		s.Equal("2020-08-05 13:14:15 +0800 CST", Parse("2020-08-05 13:14:15 +0800 CST", PRC).ToString())
+	})
+
 	// https://github.com/dromara/carbon/issues/232
 	s.Run("issue232", func() {
 		s.Equal("0000-01-01 00:00:00 +0000 UTC", Parse("0000-01-01 00:00:00").ToString())

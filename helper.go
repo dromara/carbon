@@ -84,6 +84,10 @@ var defaultLayouts = []string{
 	"2006-01-02T15:04:05.999999999-0700", "2006-1-2T15:4:5-0700", "2006-1-2T15:4:5.999999999-0700",
 	"20060102150405-07:00", "20060102150405.999999999-07:00",
 	"20060102150405Z07:00", "20060102150405.999999999Z07:00",
+
+	// zones without a named abbreviation, such as Asia/Kathmandu, print their offset in place of the name
+	"2006-01-02 15:04:05 -0700 -0700", "2006-01-02 15:04:05.999999999 -0700 -0700",
+	"Monday, 02-Jan-2006 15:04:05 -0700", "Monday, 02-Jan-06 15:04:05 -0700", "Mon Jan _2 15:04:05 -0700 2006",
 }
 
 // layoutCache caches format to layout conversions to avoid repeated parsing
