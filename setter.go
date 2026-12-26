@@ -186,7 +186,7 @@ func (c *Carbon) SetDateTime(year, month, day, hour, minute, second int) *Carbon
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location())
 	return c
 }
 
@@ -195,7 +195,7 @@ func (c *Carbon) SetDateTimeMilli(year, month, day, hour, minute, second, millis
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.location())
 	return c
 }
 
@@ -204,7 +204,7 @@ func (c *Carbon) SetDateTimeMicro(year, month, day, hour, minute, second, micros
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.location())
 	return c
 }
 
@@ -213,7 +213,7 @@ func (c *Carbon) SetDateTimeNano(year, month, day, hour, minute, second, nanosec
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.location())
 	return c
 }
 
@@ -223,7 +223,7 @@ func (c *Carbon) SetDate(year, month, day int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location())
 	return c
 }
 
@@ -233,7 +233,7 @@ func (c *Carbon) SetDateMilli(year, month, day, millisecond int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.location())
 	return c
 }
 
@@ -243,7 +243,7 @@ func (c *Carbon) SetDateMicro(year, month, day, microsecond int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.location())
 	return c
 }
 
@@ -253,7 +253,7 @@ func (c *Carbon) SetDateNano(year, month, day, nanosecond int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.location())
 	return c
 }
 
@@ -263,7 +263,7 @@ func (c *Carbon) SetTime(hour, minute, second int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location())
 	return c
 }
 
@@ -273,7 +273,7 @@ func (c *Carbon) SetTimeMilli(hour, minute, second, millisecond int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.location())
 	return c
 }
 
@@ -283,7 +283,7 @@ func (c *Carbon) SetTimeMicro(hour, minute, second, microsecond int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.location())
 	return c
 }
 
@@ -293,7 +293,7 @@ func (c *Carbon) SetTimeNano(hour, minute, second, nanosecond int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.location())
 	return c
 }
 
@@ -306,7 +306,7 @@ func (c *Carbon) SetYear(year int) *Carbon {
 	if year == currentYear {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location())
 	return c
 }
 
@@ -327,7 +327,7 @@ func (c *Carbon) SetMonth(month int) *Carbon {
 	if month == currentMonth {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location())
 	return c
 }
 
@@ -348,7 +348,7 @@ func (c *Carbon) SetDay(day int) *Carbon {
 	if day == currentDay {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location())
 	return c
 }
 
@@ -361,7 +361,7 @@ func (c *Carbon) SetHour(hour int) *Carbon {
 	if hour == currentHour {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location())
 	return c
 }
 
@@ -371,7 +371,7 @@ func (c *Carbon) SetMinute(minute int) *Carbon {
 		return c
 	}
 	year, month, day, hour, _, second := c.DateTime()
-	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc))
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location()))
 	return c
 }
 
@@ -381,7 +381,7 @@ func (c *Carbon) SetSecond(second int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, _ := c.DateTime()
-	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc))
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.location()))
 	return c
 }
 
@@ -391,7 +391,7 @@ func (c *Carbon) SetMillisecond(millisecond int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, second := c.DateTime()
-	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc))
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.location()))
 	return c
 }
 
@@ -401,7 +401,7 @@ func (c *Carbon) SetMicrosecond(microsecond int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, second := c.DateTime()
-	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc))
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.location()))
 	return c
 }
 
@@ -411,7 +411,7 @@ func (c *Carbon) SetNanosecond(nanosecond int) *Carbon {
 		return c
 	}
 	year, month, day, hour, minute, second := c.DateTime()
-	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc))
+	c.time = c.keepOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.location()))
 	return c
 }
 

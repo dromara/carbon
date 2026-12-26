@@ -1,6 +1,7 @@
 package carbon
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -33,6 +34,61 @@ func (s *CarbonSuite) TestNewCarbon() {
 
 		s.Equal("2020-08-05 13:14:15 +0800 CST", NewCarbon(t2).ToString())
 		s.Equal(t2.String(), NewCarbon(t2).ToString())
+	})
+}
+
+// A Carbon field that was never set is a zero Carbon{}, which has no location.
+func (s *CarbonSuite) TestCarbon_ZeroValue() {
+	s.Run("missing json field", func() {
+		var user struct {
+			Birthday Carbon `json:"birthday"`
+		}
+		s.NoError(json.Unmarshal([]byte(`{}`), &user))
+		s.True(user.Birthday.IsValid())
+		s.Equal("0001-01-01 00:00:00 +0000 UTC", user.Birthday.StartOfDay().ToString())
+	})
+
+	s.Run("getter", func() {
+		s.Equal(31, new(Carbon).DaysInMonth())
+		s.Equal(1, new(Carbon).WeekOfMonth())
+		s.False(new(Carbon).IsLongYear())
+	})
+
+	s.Run("same as zero time", func() {
+		for name, call := range map[string]func(*Carbon) *Carbon{
+			"StartOfDay":         (*Carbon).StartOfDay,
+			"EndOfDay":           (*Carbon).EndOfDay,
+			"StartOfHour":        (*Carbon).StartOfHour,
+			"EndOfHour":          (*Carbon).EndOfHour,
+			"EndOfMonth":         (*Carbon).EndOfMonth,
+			"StartOfYear":        (*Carbon).StartOfYear,
+			"AddYearNoOverflow":  (*Carbon).AddYearNoOverflow,
+			"SubMonthNoOverflow": (*Carbon).SubMonthNoOverflow,
+
+			"SetDateTime":      func(c *Carbon) *Carbon { return c.SetDateTime(2020, 8, 5, 13, 14, 15) },
+			"SetDateTimeMilli": func(c *Carbon) *Carbon { return c.SetDateTimeMilli(2020, 8, 5, 13, 14, 15, 999) },
+			"SetDateTimeMicro": func(c *Carbon) *Carbon { return c.SetDateTimeMicro(2020, 8, 5, 13, 14, 15, 999) },
+			"SetDateTimeNano":  func(c *Carbon) *Carbon { return c.SetDateTimeNano(2020, 8, 5, 13, 14, 15, 999) },
+			"SetDate":          func(c *Carbon) *Carbon { return c.SetDate(2020, 8, 5) },
+			"SetDateMilli":     func(c *Carbon) *Carbon { return c.SetDateMilli(2020, 8, 5, 999) },
+			"SetDateMicro":     func(c *Carbon) *Carbon { return c.SetDateMicro(2020, 8, 5, 999) },
+			"SetDateNano":      func(c *Carbon) *Carbon { return c.SetDateNano(2020, 8, 5, 999) },
+			"SetTime":          func(c *Carbon) *Carbon { return c.SetTime(13, 14, 15) },
+			"SetTimeMilli":     func(c *Carbon) *Carbon { return c.SetTimeMilli(13, 14, 15, 999) },
+			"SetTimeMicro":     func(c *Carbon) *Carbon { return c.SetTimeMicro(13, 14, 15, 999) },
+			"SetTimeNano":      func(c *Carbon) *Carbon { return c.SetTimeNano(13, 14, 15, 999) },
+			"SetYear":          func(c *Carbon) *Carbon { return c.SetYear(2020) },
+			"SetMonth":         func(c *Carbon) *Carbon { return c.SetMonth(8) },
+			"SetDay":           func(c *Carbon) *Carbon { return c.SetDay(5) },
+			"SetHour":          func(c *Carbon) *Carbon { return c.SetHour(13) },
+			"SetMinute":        func(c *Carbon) *Carbon { return c.SetMinute(14) },
+			"SetSecond":        func(c *Carbon) *Carbon { return c.SetSecond(15) },
+			"SetMillisecond":   func(c *Carbon) *Carbon { return c.SetMillisecond(999) },
+			"SetMicrosecond":   func(c *Carbon) *Carbon { return c.SetMicrosecond(999) },
+			"SetNanosecond":    func(c *Carbon) *Carbon { return c.SetNanosecond(999) },
+		} {
+			s.Equal(call(NewCarbon(StdTime{})).ToString(), call(new(Carbon)).ToString(), name)
+		}
 	})
 }
 
