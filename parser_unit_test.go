@@ -182,6 +182,17 @@ func (s *ParserSuite) TestParse() {
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-01-8T9:2:48").ToString())
 	})
 
+	s.Run("numeric zone offset without zone name", func() {
+		s.Equal("2020-08-05 07:44:15 +0000 UTC", Parse("2020-08-05 13:14:15 +0530").ToString())
+		s.Equal("2020-08-05 21:14:15 +0000 UTC", Parse("2020-08-05 13:14:15 -0800").ToString())
+		s.Equal("2020-08-05 07:44:15.123456 +0000 UTC", Parse("2020-08-05 13:14:15.123456 +0530").ToString())
+		s.Equal("2020-08-05 21:14:15.123456789 +0000 UTC", Parse("2020-08-05 13:14:15.123456789 -0800").ToString())
+		s.Equal("2020-08-05 07:44:15 +0000 UTC", Parse("2020-08-05 13:14:15+0530").ToString())
+		s.Equal("2020-08-05 16:44:15 +0900 JST", Parse("2020-08-05 13:14:15 +0530", "Asia/Tokyo").ToString())
+		// the offset followed by a zone name still parses as before
+		s.Equal("2020-08-05 07:44:15 +0000 UTC", Parse("2020-08-05 13:14:15 +0530 IST").ToString())
+	})
+
 	// https://github.com/dromara/carbon/issues/232
 	s.Run("issue232", func() {
 		s.Equal("0000-01-01 00:00:00 +0000 UTC", Parse("0000-01-01 00:00:00").ToString())
