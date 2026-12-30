@@ -16,7 +16,7 @@
   "second": "1 sekonde|%d sekondes",
   "now": "nou net",
   "ago": "%s gelede",
-  "from_now": "%s van nou af",
+  "from_now": "oor %s",
   "before": "%s voor",
   "after": "%s na"
 }
