@@ -1232,7 +1232,7 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_Finnish() {
 	s.Equal("3 päivää", reference.Copy().SubDays(3).SetLocale("fi").DiffInString())
 }
 
-func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicAccusative() {
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_SlavicFeminine() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
 
