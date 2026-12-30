@@ -1045,6 +1045,17 @@ func (s *DifferenceSuite) TestCarbon_DiffInString_Dutch() {
 	s.Equal("2 maanden", reference.Copy().SubMonths(2).SetLocale("nl").DiffInString())
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Swedish() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("för 3 dagar sedan", reference.Copy().SubDays(3).SetLocale("se").DiffForHumans())
+	s.Equal("om 3 dagar", reference.Copy().AddDays(3).SetLocale("se").DiffForHumans())
+	s.Equal("om 1 timme", reference.Copy().AddHours(1).SetLocale("se").DiffForHumans())
+	s.Equal("3 dagar efter", reference.Copy().AddDays(3).SetLocale("se").DiffForHumans(reference))
+	s.Equal("3 dagar innan", reference.Copy().SubDays(3).SetLocale("se").DiffForHumans(reference))
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_German() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
