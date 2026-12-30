@@ -934,6 +934,19 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_UkrainianWeek() {
 	s.Equal("тиждень після", after.DiffForHumans(reference))
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Vietnamese() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("3 ngày trước", reference.Copy().SubDays(3).SetLocale("vi").DiffForHumans())
+	s.Equal("3 ngày tới", reference.Copy().AddDays(3).SetLocale("vi").DiffForHumans())
+	s.Equal("1 giờ tới", reference.Copy().AddHours(1).SetLocale("vi").DiffForHumans())
+	s.Equal("3 ngày sau", reference.Copy().AddDays(3).SetLocale("vi").DiffForHumans(reference))
+	s.Equal("3 ngày trước", reference.Copy().SubDays(3).SetLocale("vi").DiffForHumans(reference))
+
+	s.Equal("Chín", Parse("2020-09-05").SetLocale("vi").ToShortMonthString())
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_Polish() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
