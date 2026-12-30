@@ -11,6 +11,13 @@ head:
 # Format signs
 `Format` and `ParseByFormat` methods are not completely reversible. `Format` method supports all of the following signs, while `ParseByFormat` method does not support `K`, `W`, `N`, `L`, `w`, `t`, `o`, `q`, `c` because these signs are custom and do not have corresponding signs in the standard time package.
 
+`W` returns the ISO week number. January 1, 2027 falls in week 53 of 2026.
+
+```go
+carbon.Parse("2027-01-01").Format("W") // 53
+carbon.Parse("2027-01-04").Format("W") // 1
+```
+
 | sign |                                                  desc                                                  | length |      range       |       example       |
 |:----:|:------------------------------------------------------------------------------------------------------:|:------:|:----------------:|:-------------------:|
 |  d   |                                     Day of the month, padded to 2                                      |   2    |      01-31       |         02          |
@@ -35,7 +42,7 @@ head:
 |  O   |               Difference to Greenwich time (GMT) without colon between hours and minutes               |   -    |        -         |        -0700        |
 |  P   |                Difference to Greenwich time (GMT) with colon between hours and minutes                 |   -    |        -         |       -07:00        |
 |  Z   |                                               Zone name                                                |   -    |        -         |         MST         |
-|  W   |                                            week of the year                                            |   -    |       1-52       |          1          |
+|  W   |                                            week of the year                                            |   -    |       1-53       |          1          |
 |  N   |                                            day of the week                                             |   1    |       1-7        |          2          |
 |  L   |                                        Whether it's a leap year                                        |   1    |       0-1        |          0          |
 |  S   |                                       Unix timestamp with second                                       |   -    |        -         |     1596604455      |
