@@ -1006,6 +1006,22 @@ func (s *DifferenceSuite) TestCarbon_DiffInString_Russian() {
 	s.Equal("1 секунда", reference.Copy().SubSeconds(1).SetLocale("ru").DiffAbsInString())
 }
 
+func (s *DifferenceSuite) TestCarbon_DiffForHumans_Spanish() {
+	reference := Parse("2020-08-05 13:14:15", UTC)
+	SetTestNow(reference)
+
+	s.Equal("hace 3 días", reference.Copy().SubDays(3).SetLocale("es").DiffForHumans())
+	s.Equal("dentro de 3 días", reference.Copy().AddDays(3).SetLocale("es").DiffForHumans())
+	s.Equal("dentro de 1 hora", reference.Copy().AddHours(1).SetLocale("es").DiffForHumans())
+	s.Equal("3 días después", reference.Copy().AddDays(3).SetLocale("es").DiffForHumans(reference))
+	s.Equal("3 días antes", reference.Copy().SubDays(3).SetLocale("es").DiffForHumans(reference))
+
+	s.Equal("Mié", reference.Copy().SetLocale("es").ToShortWeekString())
+	s.Equal("Sáb", reference.Copy().AddDays(3).SetLocale("es").ToShortWeekString())
+	s.Equal("Géminis", Parse("2020-06-05").SetLocale("es").Constellation())
+	s.Equal("Cáncer", Parse("2020-07-05").SetLocale("es").Constellation())
+}
+
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_Italian() {
 	reference := Parse("2020-08-05 13:14:15", UTC)
 	SetTestNow(reference)
