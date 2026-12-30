@@ -53,7 +53,8 @@ func FromStdTime(t time.Time) *Julian {
 	}
 	y := t.Year()
 	m := int(t.Month())
-	d := float64(t.Day()) + ((float64(t.Second())/60+float64(t.Minute()))/60+float64(t.Hour()))/24
+	seconds := float64(t.Second()) + float64(t.Nanosecond())/float64(time.Second)
+	d := float64(t.Day()) + ((seconds/60+float64(t.Minute()))/60+float64(t.Hour()))/24
 	n := 0
 	// Check if date is on or after Gregorian reform (October 15, 1582)
 	f := (y > 1582) || (y == 1582 && m > 10) || (y == 1582 && m == 10 && int(d) >= 15)
