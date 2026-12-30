@@ -407,3 +407,16 @@ func (s *ParserSuite) TestParseByFormats() {
 		s.Equal("2006|1|2 03|04|05", c.CurrentLayout())
 	})
 }
+
+func (s *ParserSuite) TestParseTimestampLayout() {
+	c := Parse("2025-03-08T12:34:56.123+05:30", UTC)
+	s.NoError(c.Error)
+	s.Equal(RFC3339Layout, c.currentLayout)
+	s.Equal("2025-03-08 07:04:56.123", c.ToDateTimeMilliString())
+
+	// A compact offset still goes through the other default layouts.
+	c = Parse("2025-03-08T12:34:56+0530", UTC)
+	s.NoError(c.Error)
+	s.Equal("2006-01-02T15:04:05-0700", c.currentLayout)
+	s.Equal("2025-03-08 07:04:56", c.ToDateTimeString())
+}
