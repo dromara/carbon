@@ -2,6 +2,7 @@ package carbon
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -34,18 +35,38 @@ func Parse(value string, timezone ...string) *Carbon {
 		if tt, err := time.ParseInLocation(RFC3339Layout, value, loc); err == nil {
 			c.time = tt
 			c.currentLayout = RFC3339Layout
+			if tt.Nanosecond() != 0 {
+				c.currentLayout = RFC3339NanoLayout
+			}
 			return c
 		}
 	}
 	for _, layout := range defaultLayouts {
 		if tt, err := time.ParseInLocation(layout, value, loc); err == nil {
 			c.time = tt
+			if tt.Nanosecond() != 0 {
+				layout = layoutWithFraction(layout)
+			}
 			c.currentLayout = layout
 			return c
 		}
 	}
 	c.Error = ErrFailedParse(value)
 	return c
+}
+
+// Go accepts a fraction after seconds even when the layout omits it, and
+// accepts more digits than a run of 9s specifies. Keep the full precision
+// when String uses the inferred layout. Trailing zeros are still omitted.
+func layoutWithFraction(layout string) string {
+	if before, after, ok := strings.Cut(layout, ".999"); ok {
+		return before + ".999999999" + strings.TrimLeft(after, "9")
+	}
+	// The default layouts use either 05 or :5 for seconds.
+	if before, after, ok := strings.Cut(layout, "05"); ok {
+		return before + "05.999999999" + after
+	}
+	return strings.Replace(layout, ":5", ":5.999999999", 1)
 }
 
 // ParseByLayout parses a time string as a Carbon instance by a confirmed layout.

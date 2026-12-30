@@ -163,6 +163,24 @@ func (s *ParserSuite) TestParse() {
 		}
 	})
 
+	s.Run("preserve fractional seconds in the inferred layout", func() {
+		for _, value := range []string{
+			"2020-08-05 13:14:15.123456789",
+			"2020-08-05T13:14:15.123Z",
+			"2020-8-5 13:4:5.000001",
+			"13:14:15.12",
+			"20200805131415.456",
+			"2020-08-05.123456",
+			"20200805.123456789",
+		} {
+			c := Parse(value, UTC)
+			s.NoError(c.Error)
+			s.Equal(value, c.String())
+		}
+		s.Equal(DateTimeLayout, Parse("2020-08-05 13:14:15", UTC).CurrentLayout())
+		s.Equal("13:14:15", ParseByLayout("13:14:15.123", TimeLayout, UTC).String())
+	})
+
 	s.Run("24-hour clock without zero padding after T", func() {
 		s.Equal("2020-08-05 01:14:15 +0000 UTC", Parse("2020-8-5T1:14:15").ToString())
 		s.Equal("2020-08-05 13:14:15 +0000 UTC", Parse("2020-8-5T13:14:15").ToString())
@@ -449,8 +467,14 @@ func (s *ParserSuite) TestParseByFormats() {
 func (s *ParserSuite) TestParseTimestampLayout() {
 	c := Parse("2025-03-08T12:34:56.123+05:30", UTC)
 	s.NoError(c.Error)
-	s.Equal(RFC3339Layout, c.currentLayout)
+	s.Equal(RFC3339NanoLayout, c.CurrentLayout())
+	s.Equal("2025-03-08T07:04:56.123Z", c.String())
 	s.Equal("2025-03-08 07:04:56.123", c.ToDateTimeMilliString())
+
+	c = Parse("2025-03-08T12:34:56+05:30", UTC)
+	s.NoError(c.Error)
+	s.Equal(RFC3339Layout, c.CurrentLayout())
+	s.Equal("2025-03-08T07:04:56Z", c.String())
 
 	// A compact offset still goes through the other default layouts.
 	c = Parse("2025-03-08T12:34:56+0530", UTC)
