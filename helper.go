@@ -45,6 +45,7 @@ var formatMap = map[byte]string{
 // default layouts
 var defaultLayouts = []string{
 	DateTimeLayout, DateLayout, TimeLayout, DayDateTimeLayout,
+	FormattedDateLayout, FormattedDayDateLayout,
 
 	"2006-01-02 15:04:05 -0700 MST", "2006-01-02T15:04:05Z07:00", "2006-01-02T15:04:05-07:00", "2006-01-02T15:04:05-0700", "2006-01-02T15:04:05",
 
@@ -67,6 +68,9 @@ var defaultLayouts = []string{
 	"15:04:05-07",                          // postgres time with time zone type
 	"2006-01-02 15:04:05-07",               // postgres timestamp with time zone type
 	"2006-01-02 15:04:05-07:00",            // sqlite text type
+	"2006-01-02 15:04:05 -0700",            // date time with a numeric zone offset
+	"2006-01-02 15:04:05.999999999 -0700",  // date time with fraction and a numeric zone offset
+	"2006-01-02 15:04:05-0700",             // date time with a numeric zone offset and no space
 	"2006-01-02 15:04:05.999999999 -07:00", // sqlserver datetimeoffset type
 	"2006",
 	"2006-1-2 15:4:5 -0700 MST", "2006-1-2 3:4:5 -0700 MST",

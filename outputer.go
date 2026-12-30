@@ -590,12 +590,13 @@ func (c *Carbon) ToRfc3339NanoString(timezone ...string) string {
 }
 
 // ToRfc7231String outputs a string in "Mon, 02 Jan 2006 15:04:05 GMT" layout.
+// The time is converted to GMT first, as RFC 7231 dates always end in "GMT".
 func (c *Carbon) ToRfc7231String(timezone ...string) string {
 	c = c.inTimezone(timezone...)
 	if c.IsInvalid() {
 		return ""
 	}
-	return c.StdTime().Format(RFC7231Layout)
+	return c.StdTime().UTC().Format(HttpLayout)
 }
 
 // ToFormattedDateString outputs a string in "Jan 2, 2006" layout.

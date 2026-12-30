@@ -31,7 +31,9 @@ func (c *Carbon) DaysInMonth() int {
 	if c.IsInvalid() {
 		return 0
 	}
-	return c.EndOfMonth().StdTime().Day()
+	// A time zone change can skip the last local date of the month.
+	year, month, _ := c.StdTime().Date()
+	return time.Date(year, month+1, 0, MinHour, MinMinute, MinSecond, MinNanosecond, time.UTC).Day()
 }
 
 // MonthOfYear gets month of year like 12.

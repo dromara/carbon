@@ -26,6 +26,18 @@ func TestFromStdTime(t *testing.T) {
 		assert.Equal(t, 2378496.5, j.JD())
 		assert.Equal(t, float64(-21504), j.MJD())
 	})
+
+	t.Run("fractional seconds", func(t *testing.T) {
+		noon := time.Date(2024, 1, 23, 12, 0, 0, 0, time.UTC)
+		// 432 ms is exactly five millionths of a day.
+		j := FromStdTime(noon.Add(432 * time.Millisecond))
+		assert.Equal(t, 2460333.000005, j.JD())
+		assert.Equal(t, 60332.500005, j.MJD())
+
+		j = FromStdTime(noon.Add(8640 * time.Microsecond))
+		assert.Equal(t, 2460333.0000001, j.JD(7))
+		assert.Equal(t, 60332.5000001, j.MJD(7))
+	})
 }
 
 func TestJulian_ToGregorian(t *testing.T) {

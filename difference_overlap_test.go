@@ -8,6 +8,20 @@ import (
 	"github.com/dromara/carbon/v2"
 )
 
+func TestDiffInDaysBeforeSkippedDate(t *testing.T) {
+	// Apia skipped December 30, 2011 when it crossed the date line.
+	start := carbon.CreateFromDateTime(2011, 12, 29, 1, 0, 0, "Pacific/Apia")
+	if start.Error != nil {
+		t.Fatal(start.Error)
+	}
+	later := start.AddHour()
+	for _, pair := range [][2]*carbon.Carbon{{start, start}, {start, later}, {later, start}} {
+		if got := pair[0].DiffInDays(pair[1]); got != 0 {
+			t.Errorf("%v to %v: got %d days, want 0", pair[0].StdTime(), pair[1].StdTime(), got)
+		}
+	}
+}
+
 func TestCalendarDifferencesDuringRepeatedHour(t *testing.T) {
 	// Berlin's 02:15 occurs twice. Start in the first occurrence, before
 	// the clock goes back from 03:00 CEST to 02:00 CET.
