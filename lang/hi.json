@@ -14,6 +14,8 @@
   "hour": "1 घंटा|%d घंटे",
   "minute": "1 मिनट|%d मिनट",
   "second": "1 सेकंड|%d सेकंड",
+  "month_relative": "1 महीने|%d महीने",
+  "hour_relative": "1 घंटे|%d घंटे",
   "now": "अभी",
   "ago": "%s पहले",
   "from_now": "%s बाद",
