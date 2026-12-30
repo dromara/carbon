@@ -1967,6 +1967,14 @@ func (s *TravelerSuite) TestCarbon_AddWeekdays() {
 		s.Equal("2026-09-16", Parse("2026-09-21").SetWeekendDays(none).AddWeekdays(-5).ToDateString())
 	})
 
+	s.Run("whole weeks from a weekend", func() {
+		saturday := Parse("2026-09-26")
+		s.Equal("2026-10-09", saturday.AddWeekdays(10).ToDateString())
+		s.Equal("2026-09-14", saturday.SubWeekdays(10).ToDateString())
+		s.Equal("2026-10-12", saturday.AddWeekdays(11).ToDateString())
+		s.Equal("2026-09-11", saturday.SubWeekdays(11).ToDateString())
+	})
+
 	s.Run("starting on a weekend day never lands on one", func() {
 		fridayAndSaturday := []Weekday{Friday, Saturday}
 		c := Parse("2026-09-25").SetWeekendDays(fridayAndSaturday).AddWeekdays(5)

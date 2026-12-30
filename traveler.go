@@ -409,6 +409,14 @@ func (c *Carbon) AddWeekdays(weekdays int) *Carbon {
 	// count the days to move over first, so that the shift is applied once and
 	// crossing a daylight saving transition cannot carry over to the next step
 	weekday, days := int(stdTime.Weekday()), 0
+	// Leave at least one weekday to walk. Skipping every full week would
+	// otherwise land on a weekend when the starting day is a weekend.
+	workdaysPerWeek := DaysPerWeek - weekendDayCount
+	if count > workdaysPerWeek {
+		weeks := (count - 1) / workdaysPerWeek
+		days = step * weeks * DaysPerWeek
+		count -= weeks * workdaysPerWeek
+	}
 	for i := 0; i < count; i++ {
 		weekday, days = (weekday+step+DaysPerWeek)%DaysPerWeek, days+step
 		for isWeekendDay[weekday] {
