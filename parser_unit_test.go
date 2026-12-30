@@ -174,6 +174,19 @@ func (s *ParserSuite) TestParse() {
 		s.Equal("2020-8-5T20:14:15+0000", Parse("2020-8-5T13:14:15-0700").String())
 	})
 
+	s.Run("formatted date", func() {
+		c := CreateFromDateTime(2020, 8, 5, 13, 14, 15, PRC)
+		s.Equal("2020-08-05 00:00:00 +0800 CST", Parse(c.ToFormattedDateString(), PRC).ToString())
+		s.Equal("2020-08-05 00:00:00 +0800 CST", Parse(c.ToFormattedDayDateString(), PRC).ToString())
+		s.Equal("2020-08-05 13:14:00 +0800 CST", Parse(c.ToDayDateTimeString(), PRC).ToString())
+
+		s.Equal("2020-12-25 00:00:00 +0000 UTC", Parse("Dec 25, 2020").ToString())
+		s.Equal("2020-12-25 00:00:00 +0000 UTC", Parse("Fri, Dec 25, 2020").ToString())
+		// the parsed layout is also the output layout
+		s.Equal("Dec 25, 2020", Parse("Dec 25, 2020").String())
+		s.Equal("Fri, Dec 25, 2020", Parse("Fri, Dec 25, 2020").String())
+	})
+
 	// https://github.com/dromara/carbon/issues/202
 	s.Run("issue202", func() {
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-01-08T09:02:48").ToString())

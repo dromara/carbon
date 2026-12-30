@@ -45,6 +45,7 @@ var formatMap = map[byte]string{
 // default layouts
 var defaultLayouts = []string{
 	DateTimeLayout, DateLayout, TimeLayout, DayDateTimeLayout,
+	FormattedDateLayout, FormattedDayDateLayout,
 
 	"2006-01-02 15:04:05 -0700 MST", "2006-01-02T15:04:05Z07:00", "2006-01-02T15:04:05-07:00", "2006-01-02T15:04:05-0700", "2006-01-02T15:04:05",
 
