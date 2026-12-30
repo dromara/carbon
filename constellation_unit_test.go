@@ -129,6 +129,21 @@ func (s *ConstellationSuite) TestCarbon_Constellation() {
 	})
 }
 
+func (s *ConstellationSuite) TestCarbon_Constellation_German() {
+	s.Equal("Widder", Parse("2020-04-05").SetLocale("de").Constellation())
+	s.Equal("Stier", Parse("2020-05-05").SetLocale("de").Constellation())
+	s.Equal("Zwillinge", Parse("2020-06-05").SetLocale("de").Constellation())
+	s.Equal("Krebs", Parse("2020-07-05").SetLocale("de").Constellation())
+	s.Equal("Löwe", Parse("2020-08-05").SetLocale("de").Constellation())
+	s.Equal("Jungfrau", Parse("2020-09-05").SetLocale("de").Constellation())
+	s.Equal("Waage", Parse("2020-10-05").SetLocale("de").Constellation())
+	s.Equal("Skorpion", Parse("2020-11-05").SetLocale("de").Constellation())
+	s.Equal("Schütze", Parse("2020-12-05").SetLocale("de").Constellation())
+	s.Equal("Steinbock", Parse("2020-01-05").SetLocale("de").Constellation())
+	s.Equal("Wassermann", Parse("2020-02-05").SetLocale("de").Constellation())
+	s.Equal("Fische", Parse("2020-03-05").SetLocale("de").Constellation())
+}
+
 func (s *ConstellationSuite) TestCarbon_IsAries() {
 	s.Run("nil carbon", func() {
 		var c *Carbon
@@ -177,6 +192,21 @@ func (s *ConstellationSuite) TestCarbon_IsTaurus() {
 		s.True(Parse("2020-05-20").IsTaurus())
 		s.False(Parse("2020-08-05").IsTaurus())
 	})
+}
+
+func (s *ConstellationSuite) TestCarbon_Constellation_Norwegian() {
+	s.Equal("væren", Parse("2020-04-05").SetLocale("nb").Constellation())
+	s.Equal("tyren", Parse("2020-05-05").SetLocale("nb").Constellation())
+	s.Equal("tvillingene", Parse("2020-06-05").SetLocale("nb").Constellation())
+	s.Equal("krepsen", Parse("2020-07-05").SetLocale("nb").Constellation())
+	s.Equal("løven", Parse("2020-08-05").SetLocale("nb").Constellation())
+	s.Equal("jomfruen", Parse("2020-09-05").SetLocale("nb").Constellation())
+	s.Equal("vekten", Parse("2020-10-05").SetLocale("nb").Constellation())
+	s.Equal("skorpionen", Parse("2020-11-05").SetLocale("nb").Constellation())
+	s.Equal("skytten", Parse("2020-12-05").SetLocale("nb").Constellation())
+	s.Equal("steinbukken", Parse("2020-01-05").SetLocale("nb").Constellation())
+	s.Equal("vannmannen", Parse("2020-02-05").SetLocale("nb").Constellation())
+	s.Equal("fiskene", Parse("2020-03-05").SetLocale("nb").Constellation())
 }
 
 func (s *ConstellationSuite) TestCarbon_IsGemini() {

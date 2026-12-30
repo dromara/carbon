@@ -15,8 +15,8 @@
   "minute": "bir dakika|%d dakika",
   "second": "bir saniye|%d saniye",
   "now": "az önce",
-  "ago": "%s evvel",
-  "from_now": "şu andan itibaren %s sonra",
+  "ago": "%s önce",
+  "from_now": "%s sonra",
   "before": "%s önce",
   "after": "%s sonra"
 }

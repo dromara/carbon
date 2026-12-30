@@ -101,6 +101,17 @@ func (s *GetterSuite) TestCarbon_DaysInMonth() {
 		s.Equal(31, Parse("2020-03-05").DaysInMonth())
 		s.Equal(30, Parse("2020-04-05").DaysInMonth())
 	})
+
+	s.Run("local month differs from UTC", func() {
+		s.Equal(31, Parse("2024-03-01 00:30:00", "Pacific/Kiritimati").DaysInMonth())
+	})
+
+	s.Run("skipped last day of the month", func() {
+		// Kiritimati skipped December 31, 1994, when it crossed the date line.
+		c := Parse("1994-12-15", "Pacific/Kiritimati")
+		s.Equal(31, c.DaysInMonth())
+		s.Equal("31", c.Format("t"))
+	})
 }
 
 func (s *GetterSuite) TestCarbon_MonthOfYear() {

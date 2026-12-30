@@ -302,7 +302,10 @@ func (c *Carbon) SetYear(year int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	_, month, day, hour, minute, second := c.DateTime()
+	currentYear, month, day, hour, minute, second := c.DateTime()
+	if year == currentYear {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }
@@ -320,7 +323,10 @@ func (c *Carbon) SetMonth(month int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	year, _, day, hour, minute, second := c.DateTime()
+	year, currentMonth, day, hour, minute, second := c.DateTime()
+	if month == currentMonth {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }
@@ -338,7 +344,10 @@ func (c *Carbon) SetDay(day int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	year, month, _, hour, minute, second := c.DateTime()
+	year, month, currentDay, hour, minute, second := c.DateTime()
+	if day == currentDay {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }
@@ -348,7 +357,10 @@ func (c *Carbon) SetHour(hour int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	year, month, day, _, minute, second := c.DateTime()
+	year, month, day, currentHour, minute, second := c.DateTime()
+	if hour == currentHour {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }

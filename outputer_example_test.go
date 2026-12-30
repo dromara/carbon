@@ -602,8 +602,8 @@ func ExampleCarbon_ToRfc7231String() {
 	fmt.Println(carbon.Parse("2020-08-05", carbon.PRC).ToRfc7231String())
 
 	// Output:
-	// Wed, 05 Aug 2020 13:14:15 UTC
-	// Wed, 05 Aug 2020 00:00:00 CST
+	// Wed, 05 Aug 2020 13:14:15 GMT
+	// Tue, 04 Aug 2020 16:00:00 GMT
 }
 
 func ExampleCarbon_ToFormattedDateString() {
