@@ -63,6 +63,11 @@ func (lang *Language) Copy() *Language {
 	if lang == nil {
 		return nil
 	}
+	if lang.rw != nil {
+		lang.rw.RLock()
+		defer lang.rw.RUnlock()
+	}
+
 	newLang := &Language{
 		dir:    lang.dir,
 		locale: lang.locale,
@@ -73,18 +78,14 @@ func (lang *Language) Copy() *Language {
 		return newLang
 	}
 
-	lang.rw.RLock()
-	resources, shared := lang.resources, lang.shared
-	lang.rw.RUnlock()
-
 	// The cached resources are immutable, so a shared copy can stay shared.
-	if shared {
-		newLang.resources, newLang.shared = resources, true
+	if lang.shared {
+		newLang.resources, newLang.shared = lang.resources, true
 		return newLang
 	}
 
-	newLang.resources = make(map[string]string, len(resources))
-	for k, v := range resources {
+	newLang.resources = make(map[string]string, len(lang.resources))
+	for k, v := range lang.resources {
 		newLang.resources[k] = v
 	}
 	return newLang
