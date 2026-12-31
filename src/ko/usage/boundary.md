@@ -15,7 +15,7 @@ head:
 // 이번 세기 시작 시간
 carbon.Parse("2020-08-05 13:14:15").StartOfCentury().ToDateTimeString() // 2000-01-01 00:00:00
 // 이번 세기 종료 시간
-carbon.Parse("2020-08-05 13:14:15").EndOfCentury().ToDateTimeString() // 2999-12-31 23:59:59
+carbon.Parse("2020-08-05 13:14:15").EndOfCentury().ToDateTimeString() // 2099-12-31 23:59:59
 ```
 
 ## 연대 경계

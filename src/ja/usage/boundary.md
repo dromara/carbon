@@ -15,7 +15,7 @@ head:
 // 本世紀開始時間
 carbon.Parse("2020-08-05 13:14:15").StartOfCentury().ToDateTimeString() // 2000-01-01 00:00:00
 // 本世紀終了時間
-carbon.Parse("2020-08-05 13:14:15").EndOfCentury().ToDateTimeString() // 2999-12-31 23:59:59
+carbon.Parse("2020-08-05 13:14:15").EndOfCentury().ToDateTimeString() // 2099-12-31 23:59:59
 ```
 
 ## 年代境界
