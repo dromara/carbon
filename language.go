@@ -287,7 +287,7 @@ func (lang *Language) translate(unit string, value int64) string {
 	if category := pluralCategory(locale, number); number > 1 && category != "" {
 		return translatePlural(locale, slice, category, str)
 	}
-	if int64(len(slice)) <= number {
+	if number <= 0 || int64(len(slice)) <= number {
 		return strings.Replace(slice[len(slice)-1], "%d", str, 1)
 	}
 	if !strings.Contains(slice[number-1], "%d") && value < 0 {
