@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/dromara/carbon/v2/calendar"
+	"github.com/dromara/carbon/v2/internal/civil"
 )
 
 var (
@@ -151,7 +152,7 @@ func (l *Lunar) ToGregorian(timezone ...string) *calendar.Gregorian {
 	}
 	// count the days from 1900-01-31, the first day of lunar year 1900, as a
 	// wall-clock date in loc, the way FromStdTime counts them
-	g.Time = time.Date(minYear, time.January, 31+offset+l.day-1, 0, 0, 0, 0, loc)
+	g.Time = civil.StartOfDay(minYear, time.January, 31+offset+l.day-1, loc)
 	return g
 }
 

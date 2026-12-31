@@ -2,6 +2,8 @@ package carbon
 
 import (
 	"time"
+
+	"github.com/dromara/carbon/v2/internal/civil"
 )
 
 // HasError reports whether it has error.
@@ -538,7 +540,7 @@ func (c *Carbon) isRelativeDay(days int) bool {
 		return false
 	}
 	// Shift the local date in UTC so a skipped hour cannot change the target day.
-	target := wallClock(now.StdTime()).AddDate(0, 0, days)
+	target := civil.WallClock(now.StdTime()).AddDate(0, 0, days)
 	return c.ToDateString() == target.Format(DateLayout)
 }
 

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/dromara/carbon/v2/calendar"
+	"github.com/dromara/carbon/v2/internal/civil"
 )
 
 type Locale string
@@ -80,7 +81,7 @@ func (p *Persian) ToGregorian(timezone ...string) *calendar.Gregorian {
 	month := j + 2 - 12*l
 	year := 100*(n-49) + i + l
 
-	g.Time = time.Date(year, time.Month(month), day, 0, 0, 0, 0, loc)
+	g.Time = civil.StartOfDay(year, time.Month(month), day, loc)
 	return g
 }
 
