@@ -4,7 +4,7 @@
   "months": "Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro",
   "short_months": "Jan|Fev|Mar|Abr|Maio|Jun|Jul|Ago|Set|Out|Nov|Dez",
   "weeks": "Domingo|Segunda-feira|Terça-feira|Quarta-feira|Quinta-feira|Sexta-feira|Sábado",
-  "short_weeks": "Dom|Seg|Ter|Qua|Qui|Sex|Sab",
+  "short_weeks": "Dom|Seg|Ter|Qua|Qui|Sex|Sáb",
   "seasons": "Primavera|Verão|Outono|Inverno",
   "constellations": "Áries|Touro|Gêmeos|Câncer|Leão|Virgem|Libra|Escorpião|Sagitário|Capricórnio|Aquário|Peixes",
   "year": "1 ano|%d anos",
@@ -16,7 +16,7 @@
   "second": "1 segundo|%d segundos",
   "now": "agora",
   "ago": "%s atrás",
-  "from_now": "%s a partir de agora",
+  "from_now": "em %s",
   "before": "%s antes",
   "after": "%s depois"
 }

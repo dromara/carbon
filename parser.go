@@ -47,6 +47,15 @@ func Parse(value string, timezone ...string) *Carbon {
 	}
 
 	c := NewCarbon().SetLocation(loc)
+	// RFC 3339 timestamps cannot match the earlier, space-separated
+	// date and time layouts. Avoid constructing errors for those layouts.
+	if len(value) >= len("2006-01-02T15:04:05Z") && value[10] == 'T' {
+		if tt, err := time.ParseInLocation(RFC3339Layout, value, loc); err == nil {
+			c.time = tt
+			c.currentLayout = RFC3339Layout
+			return c
+		}
+	}
 	for _, layout := range defaultLayouts {
 		if tt, err := parseInLocation(layout, value, loc); err == nil {
 			c.time = tt
