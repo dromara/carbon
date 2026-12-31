@@ -186,7 +186,7 @@ func (c *Carbon) SetDateTime(year, month, day, hour, minute, second int) *Carbon
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc))
 	return c
 }
 
@@ -195,7 +195,7 @@ func (c *Carbon) SetDateTimeMilli(year, month, day, hour, minute, second, millis
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc))
 	return c
 }
 
@@ -204,7 +204,7 @@ func (c *Carbon) SetDateTimeMicro(year, month, day, hour, minute, second, micros
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc))
 	return c
 }
 
@@ -213,7 +213,7 @@ func (c *Carbon) SetDateTimeNano(year, month, day, hour, minute, second, nanosec
 	if c.IsInvalid() {
 		return c
 	}
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc))
 	return c
 }
 
@@ -223,7 +223,7 @@ func (c *Carbon) SetDate(year, month, day int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc))
 	return c
 }
 
@@ -233,7 +233,7 @@ func (c *Carbon) SetDateMilli(year, month, day, millisecond int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc))
 	return c
 }
 
@@ -243,7 +243,7 @@ func (c *Carbon) SetDateMicro(year, month, day, microsecond int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc))
 	return c
 }
 
@@ -253,7 +253,7 @@ func (c *Carbon) SetDateNano(year, month, day, nanosecond int) *Carbon {
 		return c
 	}
 	hour, minute, second := c.Time()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc))
 	return c
 }
 
@@ -263,7 +263,7 @@ func (c *Carbon) SetTime(hour, minute, second int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc))
 	return c
 }
 
@@ -273,7 +273,7 @@ func (c *Carbon) SetTimeMilli(hour, minute, second, millisecond int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, millisecond*1e6, c.loc))
 	return c
 }
 
@@ -283,7 +283,7 @@ func (c *Carbon) SetTimeMicro(hour, minute, second, microsecond int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, microsecond*1e3, c.loc))
 	return c
 }
 
@@ -293,8 +293,21 @@ func (c *Carbon) SetTimeNano(hour, minute, second, nanosecond int) *Carbon {
 		return c
 	}
 	year, month, day := c.Date()
-	c.time = time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc)
+	c.time = c.keepCompoundOccurrence(time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, c.loc))
 	return c
+}
+
+// keepCompoundOccurrence preserves a repeated time when time.Date would
+// select the other occurrence of the receiver. For ordinary receivers the
+// source offset must not decide which occurrence of a new date to use.
+func (c *Carbon) keepCompoundOccurrence(t time.Time) time.Time {
+	current := c.StdTime()
+	year, month, day := current.Date()
+	hour, minute, second := current.Clock()
+	if time.Date(year, month, day, hour, minute, second, current.Nanosecond(), c.loc).Equal(current) {
+		return t
+	}
+	return c.keepOccurrence(t)
 }
 
 // SetYear sets year.
@@ -302,7 +315,10 @@ func (c *Carbon) SetYear(year int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	_, month, day, hour, minute, second := c.DateTime()
+	currentYear, month, day, hour, minute, second := c.DateTime()
+	if year == currentYear {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }
@@ -320,7 +336,10 @@ func (c *Carbon) SetMonth(month int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	year, _, day, hour, minute, second := c.DateTime()
+	year, currentMonth, day, hour, minute, second := c.DateTime()
+	if month == currentMonth {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }
@@ -338,7 +357,10 @@ func (c *Carbon) SetDay(day int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	year, month, _, hour, minute, second := c.DateTime()
+	year, month, currentDay, hour, minute, second := c.DateTime()
+	if day == currentDay {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }
@@ -348,7 +370,10 @@ func (c *Carbon) SetHour(hour int) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	year, month, day, _, minute, second := c.DateTime()
+	year, month, day, currentHour, minute, second := c.DateTime()
+	if hour == currentHour {
+		return c
+	}
 	c.time = time.Date(year, time.Month(month), day, hour, minute, second, c.Nanosecond(), c.loc)
 	return c
 }

@@ -31,7 +31,9 @@ func (c *Carbon) DaysInMonth() int {
 	if c.IsInvalid() {
 		return 0
 	}
-	return c.EndOfMonth().StdTime().Day()
+	// A time zone change can skip the last local date of the month.
+	year, month, _ := c.StdTime().Date()
+	return time.Date(year, month+1, 0, MinHour, MinMinute, MinSecond, MinNanosecond, time.UTC).Day()
 }
 
 // MonthOfYear gets month of year like 12.
@@ -203,7 +205,7 @@ func (c *Carbon) Century() int {
 	if c.IsInvalid() {
 		return 0
 	}
-	return c.Year()/YearsPerCentury + 1
+	return periodStartYear(c.Year(), YearsPerCentury)/YearsPerCentury + 1
 }
 
 // Decade gets current decade like 20.
@@ -211,7 +213,8 @@ func (c *Carbon) Decade() int {
 	if c.IsInvalid() {
 		return 0
 	}
-	return c.Year() % YearsPerCentury / YearsPerDecade * YearsPerDecade
+	year := c.Year()
+	return periodStartYear(year, YearsPerDecade) - periodStartYear(year, YearsPerCentury)
 }
 
 // Year gets current year like 2020.

@@ -173,3 +173,15 @@ func BenchmarkParseByFormats(b *testing.B) {
 		})
 	})
 }
+
+func BenchmarkParseTimestamp(b *testing.B) {
+	for _, value := range []string{"2025-03-08T12:34:56Z", "2025-03-08T12:34:56.123+05:30", "2025-03-08 12:34:56"} {
+		b.Run(value, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				if c := Parse(value, UTC); c.Error != nil {
+					b.Fatal(c.Error)
+				}
+			}
+		})
+	}
+}

@@ -9,6 +9,12 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestJulianFractionalDayDigits(t *testing.T) {
+	assert.Equal(t, 2500000.0, NewJulian(99999.5).JD())
+	assert.Equal(t, 99999.5, NewJulian(2500000).MJD())
+	assert.Equal(t, 9999999.5, NewJulian(9999999.5).JD())
+}
+
 func TestFromStdTime(t *testing.T) {
 	t.Run("zero time", func(t *testing.T) {
 		assert.Equal(t, 1721423.5, FromStdTime(time.Time{}).JD())
@@ -19,6 +25,18 @@ func TestFromStdTime(t *testing.T) {
 		j := FromStdTime(time.Date(1800, 1, 1, 0, 0, 0, 0, time.UTC))
 		assert.Equal(t, 2378496.5, j.JD())
 		assert.Equal(t, float64(-21504), j.MJD())
+	})
+
+	t.Run("fractional seconds", func(t *testing.T) {
+		noon := time.Date(2024, 1, 23, 12, 0, 0, 0, time.UTC)
+		// 432 ms is exactly five millionths of a day.
+		j := FromStdTime(noon.Add(432 * time.Millisecond))
+		assert.Equal(t, 2460333.000005, j.JD())
+		assert.Equal(t, 60332.500005, j.MJD())
+
+		j = FromStdTime(noon.Add(8640 * time.Microsecond))
+		assert.Equal(t, 2460333.0000001, j.JD(7))
+		assert.Equal(t, 60332.5000001, j.MJD(7))
 	})
 }
 

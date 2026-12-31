@@ -120,7 +120,9 @@ func (c *Carbon) DiffInDays(carbon ...*Carbon) int64 {
 		sign = -1
 	}
 	days := int((e.Timestamp() - s.Timestamp()) / SecondsPerDay)
-	if !s.StdTime().AddDate(0, 0, days+1).After(e.StdTime()) {
+	// A skipped date can make AddDate(0, 0, 1) resolve back to the start.
+	next := s.StdTime().AddDate(0, 0, days+1)
+	if next.After(s.StdTime()) && !next.After(e.StdTime()) {
 		days++
 	} else if days > 0 && s.StdTime().AddDate(0, 0, days).After(e.StdTime()) {
 		days--
