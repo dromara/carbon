@@ -19,6 +19,28 @@ func TestLanguageSuite(t *testing.T) {
 	suite.Run(t, new(LanguageSuite))
 }
 
+func TestLanguageCopyDuringSetLocale(t *testing.T) {
+	lang := NewLanguage().SetLocale("en")
+	names := map[string]string{"en": "English", "fr": "French"}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; i < 1000; i++ {
+			lang.SetLocale("fr")
+			lang.SetLocale("en")
+		}
+	}()
+
+	for i := 0; i < 1000; i++ {
+		snapshot := lang.Copy()
+		if got, want := snapshot.resources["name"], names[snapshot.locale]; got != want {
+			t.Errorf("locale %q has resources for %q, want %q", snapshot.locale, got, want)
+			break
+		}
+	}
+	<-done
+}
+
 func (s *LanguageSuite) TestLanguage_Copy() {
 	s.Run("copy nil language", func() {
 		var oldLang *Language
