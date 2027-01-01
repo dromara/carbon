@@ -29,6 +29,7 @@ func SetTimezone(name string) *Carbon {
 	c := NewCarbon().SetTimezone(name)
 	if !c.HasError() {
 		DefaultTimezone = name
+		defaultLocation = nil
 	}
 	return c
 }
@@ -38,6 +39,7 @@ func SetLocation(loc *Location) *Carbon {
 	c := NewCarbon().SetLocation(loc)
 	if !c.HasError() {
 		DefaultTimezone = loc.String()
+		defaultLocation = loc
 	}
 	return c
 }

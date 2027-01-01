@@ -34,6 +34,7 @@ func SetDefault(d Default) {
 	}
 	if d.Timezone != "" {
 		DefaultTimezone = d.Timezone
+		defaultLocation = nil
 	}
 	if d.Locale != "" {
 		DefaultLocale = d.Locale
@@ -50,6 +51,7 @@ func SetDefault(d Default) {
 func ResetDefault() {
 	DefaultLayout = DateTimeLayout
 	DefaultTimezone = UTC
+	defaultLocation = nil
 	DefaultLocale = "en"
 	DefaultWeekStartsAt = Monday
 	DefaultWeekendDays = []Weekday{
