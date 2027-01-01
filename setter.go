@@ -72,7 +72,9 @@ func SetWeekendDays(weekDays []Weekday) *Carbon {
 // SetLayout sets layout.
 func (c *Carbon) SetLayout(layout string) *Carbon {
 	if layout == "" {
-		c.Error = ErrEmptyLayout()
+		if c != nil {
+			c.Error = ErrEmptyLayout()
+		}
 		return c
 	}
 	if c.IsInvalid() {
@@ -85,7 +87,9 @@ func (c *Carbon) SetLayout(layout string) *Carbon {
 // SetFormat sets format.
 func (c *Carbon) SetFormat(format string) *Carbon {
 	if format == "" {
-		c.Error = ErrEmptyFormat()
+		if c != nil {
+			c.Error = ErrEmptyFormat()
+		}
 		return c
 	}
 	if c.IsInvalid() {
@@ -98,7 +102,9 @@ func (c *Carbon) SetFormat(format string) *Carbon {
 // SetTimezone sets timezone.
 func (c *Carbon) SetTimezone(name string) *Carbon {
 	if name == "" {
-		c.Error = ErrEmptyTimezone()
+		if c != nil {
+			c.Error = ErrEmptyTimezone()
+		}
 		return c
 	}
 	if c.IsInvalid() {
@@ -111,7 +117,9 @@ func (c *Carbon) SetTimezone(name string) *Carbon {
 // SetLocation sets location.
 func (c *Carbon) SetLocation(loc *Location) *Carbon {
 	if loc == nil {
-		c.Error = ErrNilLocation()
+		if c != nil {
+			c.Error = ErrNilLocation()
+		}
 		return c
 	}
 	if c.IsInvalid() {
@@ -124,7 +132,9 @@ func (c *Carbon) SetLocation(loc *Location) *Carbon {
 // SetLocale sets locale.
 func (c *Carbon) SetLocale(locale string) *Carbon {
 	if locale == "" {
-		c.Error = ErrEmptyLocale()
+		if c != nil {
+			c.Error = ErrEmptyLocale()
+		}
 		return c
 	}
 	if c.IsInvalid() {
