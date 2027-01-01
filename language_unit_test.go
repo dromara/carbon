@@ -347,6 +347,26 @@ func (s *LanguageSuite) TestLanguage_translate() {
 		s.Equal("-11 شهرًا", ar.translate("month", -11))
 	})
 
+	s.Run("romanian plural forms", func() {
+		ro := NewLanguage().SetLocale("ro")
+		s.Equal("1 zi", ro.translate("day", 1))
+		s.Equal("2 zile", ro.translate("day", 2))
+		s.Equal("19 zile", ro.translate("day", 19))
+		s.Equal("20 de zile", ro.translate("day", 20))
+		s.Equal("21 de zile", ro.translate("day", 21))
+		s.Equal("99 de luni", ro.translate("month", 99))
+		s.Equal("100 de luni", ro.translate("month", 100))
+		s.Equal("101 luni", ro.translate("month", 101))
+		s.Equal("119 săptămîni", ro.translate("week", 119))
+		s.Equal("120 de săptămîni", ro.translate("week", 120))
+		s.Equal("-20 de ani", ro.translate("year", -20))
+
+		// two custom forms keep working
+		ro.SetResources(map[string]string{"day": "1 z|%d z"})
+		s.Equal("5 z", ro.translate("day", 5))
+		s.Equal("25 z", ro.translate("day", 25))
+	})
+
 	s.Run("slavic plural forms", func() {
 		uk := NewLanguage().SetLocale("uk")
 		s.Equal("день", uk.translate("day", 1))
