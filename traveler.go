@@ -450,7 +450,7 @@ func (c *Carbon) AddHour() *Carbon {
 
 // SubHours subtracts some hours.
 func (c *Carbon) SubHours(hours int) *Carbon {
-	return c.AddHours(-hours)
+	return c.subUnits(hours, time.Hour)
 }
 
 // SubHour subtracts one hour.
@@ -475,7 +475,7 @@ func (c *Carbon) AddMinute() *Carbon {
 
 // SubMinutes subtracts some minutes.
 func (c *Carbon) SubMinutes(minutes int) *Carbon {
-	return c.AddMinutes(-minutes)
+	return c.subUnits(minutes, time.Minute)
 }
 
 // SubMinute subtracts one minute.
@@ -500,7 +500,7 @@ func (c *Carbon) AddSecond() *Carbon {
 
 // SubSeconds subtracts some seconds.
 func (c *Carbon) SubSeconds(seconds int) *Carbon {
-	return c.AddSeconds(-seconds)
+	return c.subUnits(seconds, time.Second)
 }
 
 // SubSecond subtracts one second.
@@ -525,7 +525,7 @@ func (c *Carbon) AddMillisecond() *Carbon {
 
 // SubMilliseconds subtracts some milliseconds.
 func (c *Carbon) SubMilliseconds(milliseconds int) *Carbon {
-	return c.AddMilliseconds(-milliseconds)
+	return c.subUnits(milliseconds, time.Millisecond)
 }
 
 // SubMillisecond subtracts one millisecond.
@@ -550,7 +550,7 @@ func (c *Carbon) AddMicrosecond() *Carbon {
 
 // SubMicroseconds subtracts some microseconds.
 func (c *Carbon) SubMicroseconds(microseconds int) *Carbon {
-	return c.AddMicroseconds(-microseconds)
+	return c.subUnits(microseconds, time.Microsecond)
 }
 
 // SubMicrosecond subtracts one microsecond.
@@ -575,12 +575,26 @@ func (c *Carbon) AddNanosecond() *Carbon {
 
 // SubNanoseconds subtracts some nanoseconds.
 func (c *Carbon) SubNanoseconds(nanoseconds int) *Carbon {
-	return c.AddNanoseconds(-nanoseconds)
+	return c.subUnits(nanoseconds, time.Nanosecond)
 }
 
 // SubNanosecond subtracts one nanosecond.
 func (c *Carbon) SubNanosecond() *Carbon {
 	return c.SubNanoseconds(1)
+}
+
+func (c *Carbon) subUnits(count int, unit Duration) *Carbon {
+	if c.IsInvalid() {
+		return c
+	}
+	result := c.Copy()
+	if count == math.MinInt {
+		// Negating MinInt overflows. Add its magnitude in two steps.
+		result.time = addUnits(c.StdTime(), math.MaxInt, unit).Add(unit)
+	} else {
+		result.time = addUnits(c.StdTime(), -count, unit)
+	}
+	return result
 }
 
 // addUnits adds count units, a unit being an hour or shorter. A Duration only
