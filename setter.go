@@ -16,10 +16,9 @@ func SetLayout(layout string) *Carbon {
 
 // SetFormat sets globally default format.
 func SetFormat(format string) *Carbon {
-	layout := format2layout(format)
-	c := NewCarbon().SetLayout(layout)
+	c := NewCarbon().SetFormat(format)
 	if !c.HasError() {
-		DefaultLayout = layout
+		DefaultLayout = c.currentLayout
 	}
 	return c
 }
