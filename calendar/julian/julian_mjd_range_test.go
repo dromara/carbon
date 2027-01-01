@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// A modified Julian day gets a sixth digit on 2132-08-31. Those values were
+// A modified Julian day gets a sixth digit on 2132-09-01. Those values were
 // rejected, so a date from then on could not be read back from its own MJD.
 func TestNewJulian_SixDigitMJD(t *testing.T) {
 	t.Run("six digits", func(t *testing.T) {
