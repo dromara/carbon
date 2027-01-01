@@ -94,6 +94,14 @@ var defaultLayouts = []string{
 	"Monday, 02-Jan-2006 15:04:05 -0700", "Monday, 02-Jan-06 15:04:05 -0700", "Mon Jan _2 15:04:05 -0700 2006",
 }
 
+func isZuluLayout(layout string) bool {
+	switch layout {
+	case ISO8601ZuluLayout, ISO8601ZuluMilliLayout, ISO8601ZuluMicroLayout, ISO8601ZuluNanoLayout:
+		return true
+	}
+	return false
+}
+
 // layoutCache caches format to layout conversions to avoid repeated parsing
 var layoutCache sync.Map
 

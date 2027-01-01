@@ -48,6 +48,15 @@ func Parse(value string, timezone ...string) *Carbon {
 	return c
 }
 
+// Z is literal in the Zulu layouts, so time.ParseInLocation would otherwise
+// interpret the UTC clock reading in the requested display location.
+func parseWithLayout(layout, value string, loc *time.Location) (time.Time, error) {
+	if isZuluLayout(layout) {
+		loc = time.UTC
+	}
+	return time.ParseInLocation(layout, value, loc)
+}
+
 // ParseByLayout parses a time string as a Carbon instance by a confirmed layout.
 //
 // Note: it doesn't support parsing timestamp string.
@@ -64,7 +73,7 @@ func ParseByLayout(value, layout string, timezone ...string) *Carbon {
 		return &Carbon{Error: err}
 	}
 
-	tt, err := time.ParseInLocation(layout, value, loc)
+	tt, err := parseWithLayout(layout, value, loc)
 	if err != nil {
 		return &Carbon{Error: fmt.Errorf("%v: %w", ErrMismatchedLayout(value, layout), err)}
 	}
@@ -92,7 +101,7 @@ func ParseByFormat(value, format string, timezone ...string) *Carbon {
 	}
 
 	layout := format2layout(format)
-	tt, err := time.ParseInLocation(layout, value, loc)
+	tt, err := parseWithLayout(layout, value, loc)
 	if err != nil {
 		return &Carbon{Error: fmt.Errorf("%v: %w", ErrMismatchedFormat(value, format), err)}
 	}
@@ -122,7 +131,7 @@ func ParseByLayouts(value string, layouts []string, timezone ...string) *Carbon 
 
 	c := NewCarbon().SetLocation(loc)
 	for _, layout := range layouts {
-		if tt, err := time.ParseInLocation(layout, value, loc); err == nil {
+		if tt, err := parseWithLayout(layout, value, loc); err == nil {
 			c.time = tt
 			c.currentLayout = layout
 			return c
@@ -151,7 +160,7 @@ func ParseByFormats(value string, formats []string, timezone ...string) *Carbon 
 	c := NewCarbon().SetLocation(loc)
 	for _, format := range formats {
 		layout := format2layout(format)
-		if tt, err := time.ParseInLocation(layout, value, loc); err == nil {
+		if tt, err := parseWithLayout(layout, value, loc); err == nil {
 			c.time = tt
 			c.currentLayout = layout
 			return c
