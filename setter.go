@@ -64,7 +64,7 @@ func SetWeekStartsAt(weekday Weekday) *Carbon {
 func SetWeekendDays(weekDays []Weekday) *Carbon {
 	c := NewCarbon().SetWeekendDays(weekDays)
 	if !c.HasError() {
-		DefaultWeekendDays = weekDays
+		DefaultWeekendDays = c.weekendDays
 	}
 	return c
 }
@@ -149,7 +149,7 @@ func (c *Carbon) SetWeekendDays(weekDays []Weekday) *Carbon {
 	if c.IsInvalid() {
 		return c
 	}
-	c.weekendDays = weekDays
+	c.weekendDays = append([]Weekday(nil), weekDays...)
 	return c
 }
 
