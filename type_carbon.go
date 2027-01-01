@@ -66,7 +66,7 @@ func (c *Carbon) UnmarshalJSON(src []byte) error {
 		*c = Carbon{isEmpty: true}
 		return nil
 	}
-	*c = *ParseByLayout(v, DefaultLayout)
+	*c = *parseJSONLayout(v, DefaultLayout)
 	return c.Error
 }
 

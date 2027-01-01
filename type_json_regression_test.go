@@ -208,3 +208,62 @@ func TestJSONNullClearsCarbonParseError(t *testing.T) {
 		t.Errorf("got %s, want %s", got, cleared)
 	}
 }
+
+func TestJSONTimestampLayouts(t *testing.T) {
+	previous := carbon.DefaultLayout
+	t.Cleanup(func() { carbon.DefaultLayout = previous })
+	source := carbon.CreateFromTimestampNano(1596633255123456789)
+	for _, tc := range []struct {
+		layout, want string
+		wantNano     int64
+	}{
+		{carbon.TimestampLayout, `"1596633255"`, 1596633255000000000},
+		{carbon.TimestampMilliLayout, `"1596633255123"`, 1596633255123000000},
+		{carbon.TimestampMicroLayout, `"1596633255123456"`, 1596633255123456000},
+		{carbon.TimestampNanoLayout, `"1596633255123456789"`, 1596633255123456789},
+	} {
+		t.Run(tc.layout, func(t *testing.T) {
+			carbon.DefaultLayout = tc.layout
+			data, err := json.Marshal(source)
+			if err != nil || string(data) != tc.want {
+				t.Fatalf("Marshal = %s, %v; want %s", data, err, tc.want)
+			}
+			var got carbon.Carbon
+			if err := json.Unmarshal(data, &got); err != nil {
+				t.Fatal(err)
+			}
+			if got.TimestampNano() != tc.wantNano || got.CurrentLayout() != tc.layout {
+				t.Fatalf("got %d with layout %q, want %d with %q", got.TimestampNano(), got.CurrentLayout(), tc.wantNano, tc.layout)
+			}
+			for _, invalid := range []string{`"1.5"`, `"9223372036854775808"`} {
+				if err := json.Unmarshal([]byte(invalid), &got); err == nil {
+					t.Errorf("accepted invalid timestamp %s", invalid)
+				}
+			}
+		})
+	}
+}
+
+type jsonMillisLayout string
+
+func (jsonMillisLayout) Layout() string { return carbon.TimestampMilliLayout }
+
+type jsonMillisFormat string
+
+func (jsonMillisFormat) Format() string { return carbon.TimestampMilliFormat }
+
+func TestJSONTimestampLayoutAndFormatTypes(t *testing.T) {
+	for _, dst := range []interface {
+		json.Unmarshaler
+		TimestampNano() int64
+		CurrentLayout() string
+	}{new(carbon.LayoutType[jsonMillisLayout]), new(carbon.FormatType[jsonMillisFormat])} {
+		if err := json.Unmarshal([]byte(`"-1"`), dst); err != nil {
+			t.Errorf("%T: %v", dst, err)
+			continue
+		}
+		if dst.TimestampNano() != -1000000 || dst.CurrentLayout() != carbon.TimestampMilliLayout {
+			t.Errorf("%T: got %d with layout %q, want -1 ms", dst, dst.TimestampNano(), dst.CurrentLayout())
+		}
+	}
+}
