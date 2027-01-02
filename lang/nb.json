@@ -15,7 +15,7 @@
   "minute": "1 minutt|%d minutter",
   "second": "1 sekund|%d sekunder",
   "now": "nå nettopp",
-  "ago": "%s siden",
+  "ago": "for %s siden",
   "from_now": "om %s",
   "before": "%s før",
   "after": "%s etter"
