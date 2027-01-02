@@ -169,6 +169,10 @@ func (l *Lunar) Festival() string {
 	if !l.IsValid() || l.isLeapMonth {
 		return ""
 	}
+	// New Year's Eve is the last day of the year, the 29th or the 30th of the twelfth month
+	if l.month == 12 && l.day == getDaysInMonth(l.year, l.month) {
+		return "除夕"
+	}
 	return festivals[fmt.Sprintf("%d-%d", l.month, l.day)]
 }
 
