@@ -10,6 +10,23 @@ type CalendarSuite struct {
 	suite.Suite
 }
 
+func TestCalendarTimezoneErrors(t *testing.T) {
+	original := DefaultTimezone
+	t.Cleanup(func() { DefaultTimezone = original })
+	DefaultTimezone = "Invalid/Timezone"
+
+	for name, result := range map[string]*Carbon{
+		"lunar":   CreateFromLunar(2023, 12, 11, false),
+		"julian":  CreateFromJulian(2460332.5),
+		"persian": CreateFromPersian(1402, 1, 1),
+		"hebrew":  CreateFromHebrew(5784, 1, 1),
+	} {
+		if result.Error == nil {
+			t.Errorf("%s: expected a timezone error", name)
+		}
+	}
+}
+
 func TestCalendarSuite(t *testing.T) {
 	suite.Run(t, new(CalendarSuite))
 }

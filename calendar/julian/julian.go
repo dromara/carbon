@@ -53,7 +53,8 @@ func FromStdTime(t time.Time) *Julian {
 	}
 	y := t.Year()
 	m := int(t.Month())
-	d := float64(t.Day()) + ((float64(t.Second())/60+float64(t.Minute()))/60+float64(t.Hour()))/24
+	seconds := float64(t.Second()) + float64(t.Nanosecond())/float64(time.Second)
+	d := float64(t.Day()) + ((seconds/60+float64(t.Minute()))/60+float64(t.Hour()))/24
 	n := 0
 	// Check if date is on or after Gregorian reform (October 15, 1582)
 	f := (y > 1582) || (y == 1582 && m > 10) || (y == 1582 && m == 10 && int(d) >= 15)
@@ -66,7 +67,9 @@ func FromStdTime(t time.Time) *Julian {
 		n = 2 - n + n/4
 	}
 	jd := float64(int(365.25*(float64(y)+4716))) + float64(int(30.6001*(float64(m)+1))) + d + float64(n) - 1524.5
-	return NewJulian(jd)
+	// NewJulian tells a Julian day from a modified one by its number of digits,
+	// which a day of an early year does not have
+	return &Julian{jd: jd, mjd: jd - diffJdFromMjd}
 }
 
 // ToGregorian converts Julian instance to Gregorian instance.

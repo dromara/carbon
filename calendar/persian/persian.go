@@ -27,7 +27,7 @@ var (
 	FaMonths = []string{"فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"}
 
 	EnWeeks = []string{"Yekshanbeh", "Doshanbeh", "Seshanbeh", "Chaharshanbeh", "Panjshanbeh", "Jomeh", "Shanbeh"}
-	FaWeeks = []string{"یکشنبه", "دوشنبه", "سه شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"}
+	FaWeeks = []string{"یکشنبه", "دوشنبه", "سه\u200cشنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"}
 )
 
 // Persian defines a Persian struct.
@@ -196,7 +196,7 @@ func (p *Persian) daysInMonth() int {
 	if p.month <= 6 {
 		return 31
 	}
-	if p.month <= 11 || p.IsLeapYear() {
+	if p.month <= 11 || isLeapYear(p.year) {
 		return 30
 	}
 	return 29
@@ -204,13 +204,15 @@ func (p *Persian) daysInMonth() int {
 
 // IsLeapYear reports whether the Persian year is a leap year.
 func (p *Persian) IsLeapYear() bool {
-	if p == nil || p.Error != nil {
+	if !p.IsValid() {
 		return false
 	}
-	currentYearJdn := getPersianJdn(p.year, 1, 1)
-	nextYearJdn := getPersianJdn(p.year+1, 1, 1)
-	daysDiff := nextYearJdn - currentYearJdn
-	return daysDiff > 365
+	return isLeapYear(p.year)
+}
+
+// isLeapYear reports whether a Persian year is a leap year.
+func isLeapYear(year int) bool {
+	return getPersianJdn(year+1, 1, 1)-getPersianJdn(year, 1, 1) > 365
 }
 
 // getPersianYear gets the Persian year from Julian Day Number.

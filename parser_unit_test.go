@@ -174,12 +174,50 @@ func (s *ParserSuite) TestParse() {
 		s.Equal("2020-8-5T20:14:15+0000", Parse("2020-8-5T13:14:15-0700").String())
 	})
 
+	s.Run("formatted date", func() {
+		c := CreateFromDateTime(2020, 8, 5, 13, 14, 15, PRC)
+		s.Equal("2020-08-05 00:00:00 +0800 CST", Parse(c.ToFormattedDateString(), PRC).ToString())
+		s.Equal("2020-08-05 00:00:00 +0800 CST", Parse(c.ToFormattedDayDateString(), PRC).ToString())
+		s.Equal("2020-08-05 13:14:00 +0800 CST", Parse(c.ToDayDateTimeString(), PRC).ToString())
+
+		s.Equal("2020-12-25 00:00:00 +0000 UTC", Parse("Dec 25, 2020").ToString())
+		s.Equal("2020-12-25 00:00:00 +0000 UTC", Parse("Fri, Dec 25, 2020").ToString())
+		// the parsed layout is also the output layout
+		s.Equal("Dec 25, 2020", Parse("Dec 25, 2020").String())
+		s.Equal("Fri, Dec 25, 2020", Parse("Fri, Dec 25, 2020").String())
+	})
+
 	// https://github.com/dromara/carbon/issues/202
 	s.Run("issue202", func() {
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-01-08T09:02:48").ToString())
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-1-8T09:02:48").ToString())
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-01-08T9:2:48").ToString())
 		s.Equal("2023-01-08 09:02:48 +0000 UTC", Parse("2023-01-8T9:2:48").ToString())
+	})
+
+	s.Run("zone without a named abbreviation", func() {
+		for _, tz := range []string{"Asia/Kathmandu", "Australia/Lord_Howe", "America/Sao_Paulo"} {
+			c := CreateFromDateTimeNano(2020, 8, 5, 13, 14, 15, 999999999, tz)
+			s.Equal(c.Timestamp(), Parse(c.ToString(), tz).Timestamp())
+			s.Equal(c.TimestampNano(), Parse(c.ToString(), tz).TimestampNano())
+			s.Equal(c.Timestamp(), Parse(c.ToCookieString(), tz).Timestamp())
+			s.Equal(c.Timestamp(), Parse(c.ToRfc850String(), tz).Timestamp())
+			s.Equal(c.Timestamp(), Parse(c.ToUnixDateString(), tz).Timestamp())
+		}
+		s.Equal("2020-08-05 13:14:15 +0545 +0545", Parse("2020-08-05 13:14:15 +0545 +0545", "Asia/Kathmandu").ToString())
+		s.Equal("2020-08-05 07:29:15 +0000 UTC", Parse("2020-08-05 13:14:15 +0545 +0545").ToString())
+		// named abbreviations still parse as before
+		s.Equal("2020-08-05 13:14:15 +0800 CST", Parse("2020-08-05 13:14:15 +0800 CST", PRC).ToString())
+	})
+	s.Run("numeric zone offset without zone name", func() {
+		s.Equal("2020-08-05 07:44:15 +0000 UTC", Parse("2020-08-05 13:14:15 +0530").ToString())
+		s.Equal("2020-08-05 21:14:15 +0000 UTC", Parse("2020-08-05 13:14:15 -0800").ToString())
+		s.Equal("2020-08-05 07:44:15.123456 +0000 UTC", Parse("2020-08-05 13:14:15.123456 +0530").ToString())
+		s.Equal("2020-08-05 21:14:15.123456789 +0000 UTC", Parse("2020-08-05 13:14:15.123456789 -0800").ToString())
+		s.Equal("2020-08-05 07:44:15 +0000 UTC", Parse("2020-08-05 13:14:15+0530").ToString())
+		s.Equal("2020-08-05 16:44:15 +0900 JST", Parse("2020-08-05 13:14:15 +0530", "Asia/Tokyo").ToString())
+		// the offset followed by a zone name still parses as before
+		s.Equal("2020-08-05 07:44:15 +0000 UTC", Parse("2020-08-05 13:14:15 +0530 IST").ToString())
 	})
 
 	// https://github.com/dromara/carbon/issues/232
@@ -406,4 +444,17 @@ func (s *ParserSuite) TestParseByFormats() {
 		s.Equal("2020-08-05 01:02:03 +0800 CST", c.ToString())
 		s.Equal("2006|1|2 03|04|05", c.CurrentLayout())
 	})
+}
+
+func (s *ParserSuite) TestParseTimestampLayout() {
+	c := Parse("2025-03-08T12:34:56.123+05:30", UTC)
+	s.NoError(c.Error)
+	s.Equal(RFC3339Layout, c.currentLayout)
+	s.Equal("2025-03-08 07:04:56.123", c.ToDateTimeMilliString())
+
+	// A compact offset still goes through the other default layouts.
+	c = Parse("2025-03-08T12:34:56+0530", UTC)
+	s.NoError(c.Error)
+	s.Equal("2006-01-02T15:04:05-0700", c.currentLayout)
+	s.Equal("2025-03-08 07:04:56", c.ToDateTimeString())
 }
