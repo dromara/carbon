@@ -72,6 +72,7 @@ var defaultLayouts = []string{
 	"2006-01-02 15:04:05.999999999 -0700",  // date time with fraction and a numeric zone offset
 	"2006-01-02 15:04:05-0700",             // date time with a numeric zone offset and no space
 	"2006-01-02 15:04:05.999999999 -07:00", // sqlserver datetimeoffset type
+	"2006-01-02 15:04:05Z07:00",            // RFC 3339 with a space in place of the "T"
 	"2006",
 	"2006-1-2 15:4:5 -0700 MST", "2006-1-2 3:4:5 -0700 MST",
 	"2006-1", "2006-1-2", "2006-1-2 15", "2006-1-2 15:4", "2006-1-2 15:4:5", "2006-1-2 15:4:5.999999999",
