@@ -140,7 +140,26 @@ func create(year, month, day, hour, minute, second, nanosecond int, timezone ...
 	if loc, err = parseTimezone(timezone...); err != nil {
 		return &Carbon{Error: err}
 	}
-	return NewCarbon(time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, loc))
+	return NewCarbon(dateInLocation(year, month, day, hour, minute, second, nanosecond, loc))
+}
+
+// dateInLocation works like time.Date, but keeps the date of a local time that
+// the clocks skip at midnight.
+func dateInLocation(year, month, day, hour, minute, second, nanosecond int, loc *Location) StdTime {
+	t := time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, loc)
+	return keepDate(t, time.Date(year, time.Month(month), day, hour, minute, second, nanosecond, time.UTC))
+}
+
+// keepDate moves t past the clock change if time.Date resolved the skipped local
+// time wall (given as a UTC time) to the day before. Where clocks jump from 00:00
+// to 01:00 (Chile and Cuba do this), 00:30 becomes 01:30 instead of 23:30.
+func keepDate(t, wall time.Time) time.Time {
+	_, offset := t.Zone()
+	skipped := wall.Sub(t) - time.Duration(offset)*time.Second
+	if skipped > 0 && t.Day() != wall.Day() {
+		return t.Add(skipped)
+	}
+	return t
 }
 
 // creates a new Carbon instance from a given date, time and nanosecond based on the existing Carbon.
