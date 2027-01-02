@@ -16,7 +16,7 @@
   "second": "1 secundă|%d secunde",
   "now": "chiar acum",
   "ago": "%s în urmă",
-  "from_now": "%s de acum",
+  "from_now": "peste %s",
   "before": "%s înainte",
   "after": "%s după"
 }
