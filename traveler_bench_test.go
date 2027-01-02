@@ -1880,6 +1880,14 @@ func BenchmarkCarbon_SubDay(b *testing.B) {
 	})
 }
 
+func BenchmarkCarbon_AddWeekdaysLongRange(b *testing.B) {
+	c := Parse("2026-09-21", UTC)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		c.AddWeekdays(10000)
+	}
+}
+
 func BenchmarkCarbon_AddWeekdays(b *testing.B) {
 	c := Now()
 	weekdays := 2
