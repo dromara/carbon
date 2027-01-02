@@ -129,6 +129,8 @@ func (lang *Language) SetLocale(locale string) *Language {
 	})
 
 	if entry.err != nil {
+		// any string can be a locale name, so keeping the failed ones would let the cache grow without end
+		localeCache.Delete(fileName)
 		lang.Error = entry.err
 		return lang
 	}
