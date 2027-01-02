@@ -10,7 +10,7 @@
   },
   {
     "description": "Julian Day Number epoch",
-    "julian": 0.0,
+    "julian": -0.5,
     "gregorian": {
       "year": -4712,
       "month": 1,
