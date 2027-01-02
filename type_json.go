@@ -1,6 +1,32 @@
 package carbon
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"strconv"
+)
+
+// parseJSONLayout mirrors Layout for the four Unix timestamp layouts, which
+// are not time.Parse layouts. Other numeric layouts (e.g. "2006") are dates.
+func parseJSONLayout(value, layout string) *Carbon {
+	var create func(int64, ...string) *Carbon
+	switch layout {
+	case TimestampLayout:
+		create = CreateFromTimestamp
+	case TimestampMilliLayout:
+		create = CreateFromTimestampMilli
+	case TimestampMicroLayout:
+		create = CreateFromTimestampMicro
+	case TimestampNanoLayout:
+		create = CreateFromTimestampNano
+	default:
+		return ParseByLayout(value, layout)
+	}
+	ts, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return &Carbon{Error: ErrInvalidTimestamp(value)}
+	}
+	return create(ts).SetLayout(layout)
+}
 
 // marshalJSON keeps plain date strings on the allocation-light path.
 func marshalJSON(value string) ([]byte, error) {

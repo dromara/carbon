@@ -68,7 +68,12 @@ func (t *FormatType[T]) UnmarshalJSON(src []byte) error {
 		t.Carbon = nil
 		return nil
 	}
-	*t = *NewFormatType[T](ParseByFormat(v, t.getFormat()))
+	switch format := t.getFormat(); format {
+	case TimestampFormat, TimestampMilliFormat, TimestampMicroFormat, TimestampNanoFormat:
+		t.Carbon = parseJSONLayout(v, format2layout(format))
+	default:
+		t.Carbon = ParseByFormat(v, format)
+	}
 	return t.Error
 }
 
