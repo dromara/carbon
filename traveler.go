@@ -194,7 +194,7 @@ func (c *Carbon) AddYearsNoOverflow(years int) *Carbon {
 	if day > lastDay {
 		day = lastDay
 	}
-	result.time = time.Date(lastYear, lastMonth, day, hour, minute, second, nanosecond, c.loc)
+	result.time = time.Date(lastYear, lastMonth, day, hour, minute, second, nanosecond, c.location())
 	return result
 }
 
@@ -301,7 +301,7 @@ func (c *Carbon) AddMonthsNoOverflow(months int) *Carbon {
 	if day > lastDay {
 		day = lastDay
 	}
-	result.time = time.Date(lastYear, lastMonth, day, hour, minute, second, nanosecond, c.loc)
+	result.time = time.Date(lastYear, lastMonth, day, hour, minute, second, nanosecond, c.location())
 	return result
 }
 
