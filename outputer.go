@@ -633,6 +633,9 @@ func (c *Carbon) Layout(layout string, timezone ...string) string {
 	case TimestampNanoLayout:
 		return strconv.FormatInt(c.TimestampNano(), 10)
 	}
+	if isZuluLayout(layout) {
+		return c.StdTime().UTC().Format(layout)
+	}
 	return c.StdTime().Format(layout)
 }
 
@@ -641,6 +644,10 @@ func (c *Carbon) Format(format string, timezone ...string) string {
 	c = c.inTimezone(timezone...)
 	if c.IsInvalid() {
 		return ""
+	}
+	switch format {
+	case ISO8601ZuluFormat, ISO8601ZuluMilliFormat, ISO8601ZuluMicroFormat, ISO8601ZuluNanoFormat:
+		c = c.inTimezone(UTC)
 	}
 	buffer := &bytes.Buffer{}
 	for i := 0; i < len(format); i++ {
