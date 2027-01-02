@@ -28,8 +28,8 @@ func NewJulian(f float64) (j *Julian) {
 	// get length of the integer part
 	l := len(strconv.Itoa(int(f)))
 	switch l {
-	// modified julian day
-	case 5:
+	// modified julian day; six digits are the days from 2132-09-01 on
+	case 5, 6:
 		j.mjd = f
 		j.jd = f + diffJdFromMjd
 	// julian day
@@ -67,7 +67,9 @@ func FromStdTime(t time.Time) *Julian {
 		n = 2 - n + n/4
 	}
 	jd := float64(int(365.25*(float64(y)+4716))) + float64(int(30.6001*(float64(m)+1))) + d + float64(n) - 1524.5
-	return NewJulian(jd)
+	// NewJulian tells a Julian day from a modified one by its number of digits,
+	// which a day of an early year does not have
+	return &Julian{jd: jd, mjd: jd - diffJdFromMjd}
 }
 
 // ToGregorian converts Julian instance to Gregorian instance.
