@@ -109,7 +109,12 @@ func (lang *Language) SetLocale(locale string) *Language {
 	}
 	lang.rw.RUnlock()
 
-	fileName := lang.dir + "/" + locale + ".json"
+	// Keep the legacy Swedish locale code working with the ISO 639-1 filename.
+	resourceLocale := locale
+	if locale == "se" {
+		resourceLocale = "sv"
+	}
+	fileName := lang.dir + "/" + resourceLocale + ".json"
 	load, ok := localeCache.Load(fileName)
 	if !ok {
 		load, _ = localeCache.LoadOrStore(fileName, new(cachedResources))

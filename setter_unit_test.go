@@ -402,6 +402,15 @@ func (s *SetterSuite) TestCarbon_SetFormat() {
 }
 
 func (s *SetterSuite) TestCarbon_SetLocale() {
+	s.Run("Swedish locale codes", func() {
+		for _, locale := range []string{"sv", "se"} {
+			c := Parse("2024-01-01").SetLocale(locale)
+			s.NoError(c.Error)
+			s.Equal(locale, c.Locale())
+			s.Equal("Januari", c.ToMonthString())
+		}
+	})
+
 	s.Run("nil carbon", func() {
 		var c *Carbon
 		c = c.SetLocale("en")
