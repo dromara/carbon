@@ -1090,8 +1090,8 @@ func (s *DifferenceSuite) TestCarbon_DiffForHumans_French() {
 	s.Equal("il y a 3 jours", reference.Copy().SubDays(3).SetLocale("fr").DiffForHumans())
 	s.Equal("dans 3 jours", reference.Copy().AddDays(3).SetLocale("fr").DiffForHumans())
 	s.Equal("dans 1 heure", reference.Copy().AddHours(1).SetLocale("fr").DiffForHumans())
-	s.Equal("après 3 jours", reference.Copy().AddDays(3).SetLocale("fr").DiffForHumans(reference))
-	s.Equal("avant 3 jours", reference.Copy().SubDays(3).SetLocale("fr").DiffForHumans(reference))
+	s.Equal("3 jours après", reference.Copy().AddDays(3).SetLocale("fr").DiffForHumans(reference))
+	s.Equal("3 jours avant", reference.Copy().SubDays(3).SetLocale("fr").DiffForHumans(reference))
 }
 
 func (s *DifferenceSuite) TestCarbon_DiffForHumans_Dutch() {

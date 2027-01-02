@@ -17,6 +17,6 @@
   "now": "maintenant",
   "ago": "il y a %s",
   "from_now": "dans %s",
-  "before": "avant %s",
-  "after": "après %s"
+  "before": "%s avant",
+  "after": "%s après"
 }
