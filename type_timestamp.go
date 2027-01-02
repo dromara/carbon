@@ -100,13 +100,13 @@ func (t *TimestampType[T]) UnmarshalJSON(src []byte) error {
 	var c *Carbon
 	switch precision := t.getPrecision(); precision {
 	case PrecisionSecond:
-		c = CreateFromTimestamp(ts, DefaultTimezone)
+		c = CreateFromTimestamp(ts)
 	case PrecisionMillisecond:
-		c = CreateFromTimestampMilli(ts, DefaultTimezone)
+		c = CreateFromTimestampMilli(ts)
 	case PrecisionMicrosecond:
-		c = CreateFromTimestampMicro(ts, DefaultTimezone)
+		c = CreateFromTimestampMicro(ts)
 	case PrecisionNanosecond:
-		c = CreateFromTimestampNano(ts, DefaultTimezone)
+		c = CreateFromTimestampNano(ts)
 	default:
 		return fmt.Errorf("unsupported timestamp precision %q", precision)
 	}

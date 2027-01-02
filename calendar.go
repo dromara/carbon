@@ -1,6 +1,8 @@
 package carbon
 
 import (
+	"time"
+
 	"github.com/dromara/carbon/v2/calendar"
 	"github.com/dromara/carbon/v2/calendar/hebrew"
 	"github.com/dromara/carbon/v2/calendar/julian"
@@ -8,11 +10,25 @@ import (
 	"github.com/dromara/carbon/v2/calendar/persian"
 )
 
-func fromGregorian(g *calendar.Gregorian) *Carbon {
+// converts a calendar date to a Carbon instance in the default timezone.
+func fromGregorian(toGregorian func(timezone ...string) *calendar.Gregorian) *Carbon {
+	loc := getDefaultLocation()
+	if loc == nil {
+		g := toGregorian(DefaultTimezone)
+		if g.Error != nil {
+			return &Carbon{Error: g.Error}
+		}
+		return NewCarbon(g.Time)
+	}
+	// the calendars only accept a timezone name, so read the date and time in UTC
+	// and place them in the location given to SetLocation
+	g := toGregorian()
 	if g.Error != nil {
 		return &Carbon{Error: g.Error}
 	}
-	return NewCarbon(g.Time)
+	year, month, day := g.Time.Date()
+	hour, minute, second := g.Time.Clock()
+	return NewCarbon(time.Date(year, month, day, hour, minute, second, g.Time.Nanosecond(), loc))
 }
 
 // Lunar converts Carbon instance to Lunar instance.
@@ -35,7 +51,7 @@ func CreateFromLunar(year, month, day int, isLeapMonth bool) *Carbon {
 	if l.Error != nil {
 		return &Carbon{Error: l.Error}
 	}
-	return fromGregorian(l.ToGregorian(DefaultTimezone))
+	return fromGregorian(l.ToGregorian)
 }
 
 // Julian converts Carbon instance to Julian instance.
@@ -54,7 +70,7 @@ func (c *Carbon) Julian() *julian.Julian {
 
 // CreateFromJulian creates a Carbon instance from Julian Day or Modified Julian Day.
 func CreateFromJulian(f float64) *Carbon {
-	return fromGregorian(julian.NewJulian(f).ToGregorian(DefaultTimezone))
+	return fromGregorian(julian.NewJulian(f).ToGregorian)
 }
 
 // Persian converts Carbon instance to Persian instance.
@@ -77,7 +93,7 @@ func CreateFromPersian(year, month, day int) *Carbon {
 	if p.Error != nil {
 		return &Carbon{Error: p.Error}
 	}
-	return fromGregorian(p.ToGregorian(DefaultTimezone))
+	return fromGregorian(p.ToGregorian)
 }
 
 // Hebrew converts Carbon instance to Hebrew instance.
@@ -100,5 +116,5 @@ func CreateFromHebrew(year, month, day int) *Carbon {
 	if h.Error != nil {
 		return &Carbon{Error: h.Error}
 	}
-	return fromGregorian(h.ToGregorian(DefaultTimezone))
+	return fromGregorian(h.ToGregorian)
 }

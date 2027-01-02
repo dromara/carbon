@@ -140,8 +140,28 @@ func format2layout(format string) string {
 // timezoneCache caches parsed timezone locations to avoid repeated parsing
 var timezoneCache sync.Map
 
-// parses timezone strings as a time.Location instance.
+// defaultLocation is the location given to SetLocation. Its name alone is not
+// enough to restore it, as time.FixedZone accepts any name and offset.
+var defaultLocation *Location
+
+// gets the location given to SetLocation, or nil if DefaultTimezone has been
+// changed since then.
+func getDefaultLocation() *Location {
+	if loc := defaultLocation; loc != nil && loc.String() == DefaultTimezone {
+		return loc
+	}
+	return nil
+}
+
+// parses timezone strings as a time.Location instance, returns the default location
+// if there are none.
 func parseTimezone(timezone ...string) (loc *Location, err error) {
+	if len(timezone) == 0 {
+		if loc = getDefaultLocation(); loc != nil {
+			return loc, nil
+		}
+	}
+
 	var tz string
 	if len(timezone) > 0 {
 		tz = timezone[0]

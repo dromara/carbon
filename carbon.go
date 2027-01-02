@@ -41,7 +41,7 @@ func NewCarbon(stdTime ...StdTime) *Carbon {
 		c.loc = c.time.Location()
 		return c
 	}
-	c.loc, c.Error = parseTimezone(DefaultTimezone)
+	c.loc, c.Error = parseTimezone()
 	return c
 }
 
